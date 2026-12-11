@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilo 08 · Semáforo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+  /* Contraste (WCAG AA): vermelho #b3261e + branco 6,5:1 · âmbar #f2a900 + #111 9,4:1 · verde #18703a + branco 6,1:1
+     neutro #1a212b + #eef2f6 15:1 · fundo #0d1117 + #a9b4c0 8,5:1 · selos invertidos (cor sobre branco ou #111) acima de 6:1 */
+  :root {
+    --fundo: #0d1117; --sup: #1a212b; --linha: #2a3441;
+    --txt: #eef2f6; --txt2: #a9b4c0;
+    --verm: #b3261e; --amb: #f2a900; --verde: #18703a; --preto: #111111;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --sans: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fundo); color: var(--txt); font: 500 16px/1.45 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  h1, h2, p, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+
+  .aviso { border-bottom: 1px solid var(--linha); color: var(--txt2); font-size: 14px; line-height: 1.4; text-align: center; padding: 8px 16px; }
+  .aviso .resto { display: none; }
+  @media (min-width: 640px) { .aviso .resto { display: inline; } }
+
+  .pagina { max-width: 1200px; margin: 0 auto; padding: 20px 20px 36px; }
+  @media (min-width: 400px) { .pagina { padding-left: 24px; padding-right: 24px; } }
+  .topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
+  .marca { font: 700 14px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--txt2); }
+  .topo h1 { font: 700 16px/1.3 var(--sans); }
+
+  /* computador: veredito à esquerda, 4 blocos em 2 x 2 à direita */
+  @media (min-width: 1024px) {
+    .pagina { padding: 28px 40px 36px; }
+    .corpo { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  }
+
+  /* cor só na nota e nos 3 números (faixa do dia), sempre com o texto da faixa */
+  .cor-ruim { background: var(--verm); color: #fff; }
+  .cor-atencao { background: var(--amb); color: var(--preto); }
+  .cor-bom { background: var(--verde); color: #fff; }
+  .cor-sem { background: #3a4350; color: #fff; }
+  .neutro { background: var(--sup); color: var(--txt); }
+
+  /* bloco do score: fundo neutro, o arco carrega a cor */
+  .nota { border-radius: 8px; padding: 20px 20px 22px; text-align: center; }
+  .titulo { font: 700 20px/1.3 var(--sans); }
+  .med { width: min(280px, 100%); margin: 14px auto 10px; color: var(--txt); font-family: var(--cond); }
+  @media (min-width: 1024px) { .med { width: 320px; } }
+  .frase { margin-top: 12px; font: 700 18px/1.3 var(--sans); }
+
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .nums li { min-width: 0; min-height: 100px; border-radius: 8px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .nums .v { font: 700 clamp(32px, 9.5vw, 44px)/1 var(--cond); white-space: nowrap; }
+  .nums .r { font: 600 14px/1.2 var(--sans); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tag { border: 1px solid var(--linha); border-radius: 999px; padding: 6px 12px; font: 500 14px/1.3 var(--sans); color: var(--txt2); }
+
+  /* blocos neutros, sem cartão: espaço e fio fino */
+  .bloco { margin-top: 48px; }
+  .bloco h2 { margin-bottom: 6px; font: 700 22px/1.2 var(--sans); }
+  @media (min-width: 1024px) {
+    .blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 36px; }
+    .bloco { margin-top: 0; }
+  }
+  .lista li { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linha); }
+  .lista .esq { flex: 1 1 auto; min-width: 0; }
+  .lista .dir { flex: none; font: 700 28px/1 var(--cond); white-space: nowrap; }
+  .lista .dir small { font: 500 15px/1 var(--sans); color: var(--txt2); }
+  .mini-med { flex: none; color: var(--txt); font-family: var(--cond); }
+  .nome { font: 700 18px/1.3 var(--sans); margin-right: 8px; }
+  .sub { font: 500 15px/1.35 var(--sans); color: var(--txt2); }
+  .cinza { margin-top: 10px; font-size: 15px; color: var(--txt2); }
+  .faixa { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 3px 9px 2px; margin-right: 6px; font: 700 14px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
+  .faixa.ruim { background: var(--verm); color: #fff; }
+  .faixa.atencao { background: var(--amb); color: var(--preto); }
+  .faixa.bom { background: var(--verde); color: #fff; }
+  .faixa.sem { background: #3a4350; color: #fff; }
+  .etq { display: inline-block; white-space: nowrap; border: 1px solid var(--linha); border-radius: 999px; padding: 2px 9px 1px; font: 500 14px/1.2 var(--sans); color: var(--txt2); vertical-align: 2px; }
+
+  .camps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--linha); }
+  .camp { min-width: 0; padding: 14px 16px 4px 0; }
+  .camp + .camp { padding-left: 16px; padding-right: 0; border-left: 1px solid var(--linha); }
+  .camp .nome { display: block; margin: 0; }
+  .camp .v { margin-top: 8px; font: 700 34px/1 var(--cond); white-space: nowrap; }
+  .camp .sub + .sub { margin-top: 2px; }
+  .fraseb { margin-top: 14px; font: 600 16px/1.4 var(--sans); }
+
+  .hoje li .esq { font: 600 16px/1.35 var(--sans); }
+  .hoje li .dir { font: 500 15px/1.3 var(--sans); color: var(--txt2); }
+
+  details.calc { margin-top: 48px; border-top: 1px solid var(--linha); }
+  @media (min-width: 1024px) { details.calc { margin-top: 32px; } }
+  details.calc > summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 700 16px/1.3 var(--sans); }
+  details.calc > summary::-webkit-details-marker { display: none; }
+  details.calc > summary::after { content: "+"; font: 700 22px/1 var(--sans); color: var(--txt2); }
+  details.calc[open] > summary::after { content: "−"; }
+  .calc .dir { font-size: 24px; }
+  summary:focus-visible, .bt:focus-visible { outline: 2px solid var(--txt); outline-offset: 3px; border-radius: 4px; }
+
+  .rod { margin-top: 32px; }
+  .rod p { font-size: 15px; color: var(--txt2); }
+  .bts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .bt { flex: 1 1 140px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 6px; border: 1.5px solid var(--linha); background: transparent; color: var(--txt); font: 700 15px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+  .bt.pri { background: var(--txt); border-color: var(--txt); color: var(--fundo); }
+  .bt:hover { border-color: var(--txt2); }
+  .bt.pri:hover { background: #fff; }
+  @media (min-width: 1024px) { .bt { flex: 0 0 auto; } }
+
+  @media print {
+    @page { margin: 10mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .aviso .resto { display: inline; }
+    .pagina { max-width: none; padding: 0; }
+    .bts { display: none; }
+    .nota, .nums li, .bloco, .lista li, .camp { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="aviso" id="aviso" role="note"></div>
+<div class="pagina" id="app"></div>
+<script>/* Dados de EXEMPLO do relatório diário (nenhum número aqui é real). Mesma estrutura que o Insight vai gerar todo dia:
+   os 10 modelos leem este objeto, então trocar o modelo não muda o conteúdo, só a forma de mostrar.
+   Clientes aparecem só pelo número do lead no CV (nunca nome ou telefone). Atendentes: fictícios. */
+window.RELATORIO = {
+  exemplo: true,
+  dia: "2026-12-10", diaTexto: "quinta-feira, 10 de dezembro", diaCurto: "10/12",
+  corte: "18h30", enviadoEm: "sexta, 11/12 às 08h00", link: "insight.unio.com.br/r/diario",
+
+  regua: {
+    expediente: "seg a sex, 08h às 18h · sáb, 09h às 13h",
+    primeiraResposta: 30, continuidade: 60,
+    oficial: false, // sem régua da empresa: valem as referências do prompt
+    pesos: { primeira: 35, continuidade: 25, retornos: 25, gestao: 15 },
+    qualificado: "respondeu, tem interesse em uma tipologia à venda e capacidade de compra compatível (a definir com o comercial)"
+  },
+
+  /* números do dia (até o corte) e dos períodos; a nota é calculada pelos totais de cada componente */
+  periodos: {
+    hoje: { rotulo: "Hoje", gasto: 312.40, leads: 14, respostaHumana: 11, clientesResponderam: 8, conversasAtendidas: 23,
+      voltaram: 6, voltaramAvancar: 4, voltaramCobrar: 2, mediana1a: 72, alemPrazo: 7, nota: 5.0,
+      comp: { primeira: [5, 12], continuidade: [9, 16], retornos: [2, 4], gestao: [6, 10] } },
+    d7: { rotulo: "7 dias", gasto: 2019.40, leads: 66, respostaHumana: 56, clientesResponderam: 44, conversasAtendidas: 139,
+      voltaram: 31, voltaramAvancar: 22, voltaramCobrar: 9, mediana1a: 48, alemPrazo: 29, nota: 6.3,
+      comp: { primeira: [38, 66], continuidade: [61, 92], retornos: [11, 17], gestao: [41, 63] } },
+    d30: { rotulo: "30 dias", gasto: 8717.40, leads: 278, respostaHumana: 245, clientesResponderam: 190, conversasAtendidas: 604,
+      voltaram: 128, voltaramAvancar: 97, voltaramCobrar: 31, mediana1a: 41, alemPrazo: 112, nota: 6.6,
+      comp: { primeira: [176, 291], continuidade: [268, 390], retornos: [52, 77], gestao: [180, 262] } }
+  },
+  orcamento: { rotulo: "dezembro", mes: 9000, gastoMes: 2942.40, saldo: 6057.60 },
+
+  atendentes: [
+    { nome: "Atendente A", nota: 4.0, base: "ok", mediana1a: 94, maiorEspera: 185, aguardando: 6, vencidos: 3,
+      comp: { primeira: [3, 9], continuidade: [6, 12], retornos: [1, 3], gestao: [4, 8] },
+      motivo: "6 dos 9 novos esperaram mais de 30 min; a fila acumulou entre 12h10 e 13h40." },
+    { nome: "Atendente B", nota: 8.2, base: "pequena", mediana1a: 21, maiorEspera: 38, aguardando: 1, vencidos: 0,
+      comp: { primeira: [2, 3], continuidade: [3, 4], retornos: [1, 1], gestao: [2, 2] },
+      motivo: "Respondeu 2 dos 3 novos no prazo; poucos atendimentos para comparar." }
+  ],
+  esperaDistribuicao: { mediana: 18, maior: 52, casos: 3 },
+  fatorDoDia: "A primeira resposta pesou: 7 dos 12 novos esperaram mais de 30 min de expediente, a maioria entre 12h e 14h.",
+
+  /* fechamento: situação dos atendimentos em aberto */
+  emAberto: { aguardandoEquipe: 7, vencidos: 3, deDiasAnteriores: 2, aguardandoCliente: 9, proximoPasso: 4, visitaAmanha: 1, maiorEspera: 185 },
+  fila: [
+    { lead: "41.287", campanha: "09", resp: "Atendente A", espera: 185, motivo: "Novo, sem resposta humana", vencido: true },
+    { lead: "41.301", campanha: "09", resp: "Atendente A", espera: 140, motivo: "Cobrou o retorno prometido", vencido: true, cobranca: true },
+    { lead: "40.977", campanha: "16", resp: "Atendente A", espera: 96, motivo: "Pediu a tabela de valores", vencido: true, anterior: true },
+    { lead: "41.318", campanha: "09", resp: "Atendente B", espera: 38, motivo: "Perguntou da planta 2 suítes", vencido: false },
+    { lead: "40.902", campanha: "09", resp: "Atendente A", espera: 31, motivo: "Voltou para remarcar a visita", vencido: false, anterior: true },
+    { lead: "41.312", campanha: "16", resp: "Atendente A", espera: 24, motivo: "Novo, só o bot respondeu", vencido: false },
+    { lead: "41.320", campanha: "16", resp: "Atendente A", espera: 12, motivo: "Novo, chegou às 18h18", vencido: false }
+  ],
+  desdeOCorte: { mensagens: 11, novosAguardando: 3, cobrancas: 1, ate: "08h00" },
+
+  /* linha do tempo do expediente: chegadas e respostas (para os modelos de linha do tempo) */
+  horas: ["08h", "09h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h"],
+  chegadas: [2, 1, 3, 1, 2, 1, 1, 0, 1, 1, 1],
+  aguardandoPorHora: [2, 1, 2, 1, 3, 4, 4, 2, 2, 3, 7],
+  semAtividade: { de: "12h10", ate: "13h40", aguardando: 3 },
+  /* média de clientes aguardando a equipe por dia e faixa de horário nas últimas 4 semanas (mapa de calor) */
+  esperaSemana: {
+    dias: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+    faixas: ["08h–10h", "10h–12h", "12h–14h", "14h–16h", "16h–18h"],
+    valores: [[1, 1, 2, 1, 2, 1], [2, 1, 2, 2, 1, 3], [5, 4, 5, 6, 4, 2], [2, 3, 2, 3, 2, 0], [3, 2, 3, 4, 5, 0]]
+  },
+
+  campanhas: [
+    { id: "09", nome: "09 · WhatsApp SC e RS", curto: "Campanha 09", plataforma: "Meta",
+      hoje: { gasto: 198.20, leads: 9, avaliados: 6, qualificados: 4, aguardando: 3, nota: 6.7 },
+      d30: { gasto: 5513.20, leads: 194, avaliados: 150, qualificados: 69, nota: 4.6, visitasAgendadas: 6, visitasRealizadas: 3, propostas: 2, vendas: 0, vendasOrigem: 0 } },
+    { id: "16", nome: "16 · WhatsApp Florianópolis", curto: "Campanha 16", plataforma: "Meta",
+      hoje: { gasto: 114.20, leads: 5, avaliados: 4, qualificados: 1, aguardando: 1, nota: 2.5 },
+      d30: { gasto: 3204.20, leads: 84, avaliados: 64, qualificados: 32, nota: 5.0, visitasAgendadas: 5, visitasRealizadas: 4, propostas: 2, vendas: 1, vendasOrigem: 1 } }
+  ],
+  veredito: "A 16 custa mais por lead, mas leva mais gente à visita: R$ 801 por visita realizada contra R$ 1.838 da 09.",
+  ressalva: "Hoje só 10 leads foram avaliados; a diferença de qualificação ainda é inconclusiva.",
+
+  leitura: "O dia perdeu na primeira resposta: às 13h havia 4 clientes aguardando e nenhuma mensagem enviada desde 12h10.",
+  causa: { etapa: "Primeira resposta", dado: "7 de 12 novos além de 30 min; intervalo sem atividade de 12h10 a 13h40 com 3 clientes aguardando",
+    hipotese: "Almoço sem cobertura. Para confirmar: registrar a escala do horário de almoço no Gestão." },
+  acoes: [
+    { acao: "Responder até 9h os 7 clientes que ficaram aguardando ontem, começando pelo lead 41.287.", resp: "Atendente A", indicador: "Fila zerada às 9h",
+      curta: "Zerar a fila até 9h" },
+    { acao: "Combinar quem cobre o WhatsApp entre 12h e 14h.", resp: "Gestor comercial", indicador: "Maior espera abaixo de 1 h",
+      curta: "Cobrir o WhatsApp no almoço", respCurto: "Gestor" },
+    { acao: "Avaliar os 4 leads de hoje que ainda não têm qualificação.", resp: "Atendente B", indicador: "100% dos leads avaliados em 24 h",
+      curta: "Qualificar os 4 leads novos" }
+  ],
+  vereditoCurto: "A 16 traz visita pela metade do custo.",
+  historicoAcoes: [
+    { dia: "09/12", acao: "Devolver os 3 retornos prometidos vencidos", feito: "2 de 3 feitos", evolucao: "Retornos no prazo: 33% → 50%" },
+    { dia: "08/12", acao: "Responder a fila do fim de semana até 10h", feito: "Feito", evolucao: "1ª resposta no prazo: 38% → 58%" }
+  ],
+
+  /* 30 dias (11/11 a 10/12): gasto por campanha, leads, qualificados, visitas e notas */
+  serie: {
+    dias: ["11/11","12/11","13/11","14/11","15/11","16/11","17/11","18/11","19/11","20/11","21/11","22/11","23/11","24/11","25/11",
+           "26/11","27/11","28/11","29/11","30/11","01/12","02/12","03/12","04/12","05/12","06/12","07/12","08/12","09/12","10/12"],
+    gasto09: [190,201,185,196,170,160,205,199,188,192,186,150,148,197,203,194,190,182,160,155,201,196,188,190,185,152,149,199,204,198.2],
+    gasto16: [110,112,108,115,100,96,118,114,109,111,108,90,88,113,116,112,110,107,95,92,115,114,109,111,108,91,88,113,117,114.2],
+    leads09: [8,7,9,6,4,3,8,7,9,8,6,3,2,9,8,7,8,6,3,3,9,8,7,8,7,3,2,8,9,9],
+    leads16: [3,4,3,2,2,1,4,3,3,4,3,1,1,4,3,3,4,3,1,1,4,3,4,3,3,1,1,3,4,5],
+    qualif09: [3,2,4,2,1,1,3,2,4,3,2,1,0,4,3,2,3,2,1,1,3,3,2,3,2,1,0,3,4,4],
+    qualif16: [1,2,1,1,1,0,2,1,1,2,1,0,0,2,1,1,2,1,0,1,2,1,2,1,1,0,0,1,2,1],
+    visitas: [0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1],
+    notaEquipe: [6.8,7.1,6.5,6.9,null,null,7.2,6.6,6.4,6.9,6.1,null,null,6.0,6.7,6.3,6.8,6.2,null,null,6.9,6.4,6.6,6.1,5.9,null,null,6.8,6.2,5.0],
+    notaAtendA:  [6.5,6.9,6.1,6.6,null,null,7.0,6.2,6.0,6.6,5.7,null,null,5.6,6.4,6.0,6.5,5.8,null,null,6.6,6.1,6.3,5.7,5.4,null,null,6.5,5.9,4.0],
+    notaAtendB:  [7.9,8.0,7.6,8.1,null,null,8.2,7.8,7.5,8.0,7.3,null,null,7.4,7.9,7.6,8.0,7.5,null,null,8.1,7.7,7.9,7.6,7.4,null,null,8.0,7.6,8.2],
+    qualNota09: [3.8,4.0,4.4,3.3,2.5,3.3,3.8,2.9,4.4,3.8,3.3,3.3,0,4.4,3.8,2.9,3.8,3.3,3.3,3.3,3.3,3.8,2.9,3.8,2.9,3.3,0,3.8,4.4,6.7],
+    qualNota16: [3.3,5.0,3.3,5.0,5.0,0,5.0,3.3,3.3,5.0,3.3,0,0,5.0,3.3,3.3,5.0,3.3,0,10,5.0,3.3,5.0,3.3,3.3,0,0,3.3,5.0,2.5]
+  },
+  fontes: "Meta Ads (gasto), Painel do Gestor via Evolution (mensagens, respostas e responsável), CV CRM (qualificação, visitas, propostas e vendas)"
+};
+</script>
+<script>/* Base dos 10 estilos (v2): lê ../dados.js e entrega o conteúdo já calculado e formatado em window.V.
+   Os estilos só desenham: todos mostram os mesmos números, na mesma ordem de importância.
+   Conteúdo enxuto do relatório das 08h:
+     1. veredito (nota do dia, faixa, frase, 3 números de pressão)   4. campanhas 09 x 16
+     2. por atendente                                                 5. o que fazer hoje (causa + 3 ações)
+     3. quem está esperando agora (fila)                              6. como a nota foi calculada (4 componentes) */
+(function () {
+  const R = window.RELATORIO;
+  const nf = (d) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const F = {
+    n: (v, d = 0) => nf(d).format(Number(v)),
+    brl: (v, d = 0) => "R$ " + nf(d).format(Number(v)),
+    nota: (v) => (v == null ? "—" : nf(1).format(v)),
+    pct: (a, b) => (b ? Math.round((100 * a) / b) + "%" : "—"),
+    min: (m) => (m >= 60 ? Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0") : m + " min"),
+    esc: (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+  };
+  /* faixa da nota: abaixo de 6 é dia ruim, de 6 a 7,9 pede atenção, 8 ou mais é bom */
+  const nivel = (v) => (v == null ? { chave: "sem", texto: "Sem base" } : v < 6 ? { chave: "ruim", texto: "Ruim" }
+    : v < 8 ? { chave: "atencao", texto: "Atenção" } : { chave: "bom", texto: "Bom" });
+
+  const COMPS = [
+    ["primeira", "Primeira resposta", "novos clientes respondidos por uma pessoa em até " + R.regua.primeiraResposta + " min"],
+    ["continuidade", "Continuidade", "novas perguntas respondidas em até " + R.regua.continuidade + " min"],
+    ["retornos", "Retornos combinados", "retornos prometidos e entregues no prazo"],
+    ["gestao", "Casos em aberto", "casos em dia e com situação definida no fechamento"]
+  ];
+  const componentes = (comp) => COMPS.map(([chave, nome, desc]) => {
+    const [ok, total] = comp[chave];
+    const p = total ? ok / total : null;
+    return { chave, nome, desc, peso: R.regua.pesos[chave], ok, total, fracao: p, pct: F.pct(ok, total),
+      texto: ok + " de " + total, nivel: nivel(p == null ? null : p * 10),
+      /* pontos que o componente deu à nota (de 0 a peso/10), com 2 casas para a soma bater com a nota */
+      pontos: p == null ? null : Math.round(R.regua.pesos[chave] * p * 10) / 100,
+      pontosTxt: p == null ? "—" : F.n(Math.round(R.regua.pesos[chave] * p * 10) / 100, 2), maximoTxt: F.n(R.regua.pesos[chave] / 10, 2) };
+  });
+
+  const h = R.periodos.hoje, e = R.emAberto;
+  const camp = R.campanhas.map((c) => ({
+    id: c.id, nome: c.nome, curto: c.curto,
+    hoje: { gasto: F.brl(c.hoje.gasto), leads: c.hoje.leads, qualificados: c.hoje.qualificados + " de " + c.hoje.avaliados,
+      nota: F.nota(c.hoje.nota), nivel: nivel(c.hoje.nota), aguardando: c.hoje.aguardando },
+    d30: { gasto: F.brl(c.d30.gasto), leads: c.d30.leads, custoLead: F.brl(c.d30.gasto / c.d30.leads),
+      qualificadosPct: F.pct(c.d30.qualificados, c.d30.avaliados), qualificados: c.d30.qualificados + " de " + c.d30.avaliados,
+      visitas: c.d30.visitasRealizadas, custoVisita: c.d30.visitasRealizadas ? F.brl(c.d30.gasto / c.d30.visitasRealizadas) : "—",
+      vendas: c.d30.vendas, nota: F.nota(c.d30.nota) },
+    bruto: c
+  }));
+
+  window.V = {
+    F, faixa: nivel, /* faixa(valor) devolve {chave, texto}; V.nivel (abaixo) é a faixa da nota do dia */
+    exemplo: R.exemplo,
+    dia: R.diaTexto, diaCurto: R.diaCurto, corte: R.corte, enviadoEm: R.enviadoEm,
+
+    /* 1. veredito */
+    nota: h.nota, notaTxt: F.nota(h.nota), nivel: nivel(h.nota),
+    manchete: "Dia ruim no atendimento: nota " + F.nota(h.nota) + " e um cliente esperou " + F.min(e.maiorEspera) + ".",
+    leitura: R.leitura,
+    pressao: [
+      { rotulo: "Aguardando agora", valor: String(e.aguardandoEquipe), nota: e.vencidos + " passaram do prazo", alerta: true },
+      { rotulo: "Maior espera", valor: F.min(e.maiorEspera), nota: "de expediente", alerta: true },
+      { rotulo: "1ª resposta no prazo", valor: h.comp.primeira[0] + " de " + h.comp.primeira[1], nota: "até " + R.regua.primeiraResposta + " min", alerta: h.comp.primeira[0] / h.comp.primeira[1] < 0.5 }
+    ],
+    desdeOCorte: "Desde o corte das " + R.corte + " até as " + R.desdeOCorte.ate + ": " + R.desdeOCorte.novosAguardando + " clientes novos aguardando e " + R.desdeOCorte.cobrancas + " cobrança.",
+    tendencia: { d7: F.nota(R.periodos.d7.nota), d30: F.nota(R.periodos.d30.nota),
+      texto: "Média de 7 dias " + F.nota(R.periodos.d7.nota) + " · 30 dias " + F.nota(R.periodos.d30.nota) },
+    numerosDia: [
+      { rotulo: "Leads novos", valor: String(h.leads) },
+      { rotulo: "Conversas atendidas", valor: String(h.conversasAtendidas) },
+      { rotulo: "Investido no dia", valor: F.brl(h.gasto) }
+    ],
+
+    /* 2. por atendente */
+    atendentes: R.atendentes.map((a) => ({
+      nome: a.nome, nota: a.nota, notaTxt: F.nota(a.nota), nivel: nivel(a.nota), basePequena: a.base === "pequena",
+      maiorEspera: F.min(a.maiorEspera), aguardando: a.aguardando, vencidos: a.vencidos,
+      primeira: a.comp.primeira[0] + " de " + a.comp.primeira[1], mediana: F.min(a.mediana1a), motivo: a.motivo,
+      componentes: componentes(a.comp)
+    })),
+
+    /* 3. fila */
+    fila: R.fila.map((f) => ({ lead: f.lead, campanha: f.campanha, resp: f.resp, espera: f.espera, esperaTxt: F.min(f.espera),
+      motivo: f.motivo, vencido: f.vencido, cobranca: !!f.cobranca, anterior: !!f.anterior })),
+    filaResumo: e.aguardandoEquipe + " aguardando a equipe · " + e.vencidos + " fora do prazo · " + e.aguardandoCliente + " aguardando o cliente",
+
+    /* 4. campanhas */
+    campanhas: camp,
+    veredito: R.veredito, ressalva: R.ressalva,
+    orcamento: { mes: R.orcamento.rotulo, gasto: F.brl(R.orcamento.gastoMes), total: F.brl(R.orcamento.mes),
+      pct: Math.round((100 * R.orcamento.gastoMes) / R.orcamento.mes) },
+
+    /* 5. o que fazer hoje */
+    causa: R.causa, acoes: R.acoes, historico: R.historicoAcoes,
+
+    /* 6. como a nota foi calculada */
+    componentes: componentes(h.comp),
+    regra: "Nota = soma de cada componente × peso (35, 25, 25, 15). Prazos: " + R.regua.primeiraResposta + " min para a primeira resposta e "
+      + R.regua.continuidade + " min para cada nova pergunta, contados só no expediente (" + R.regua.expediente + ").",
+
+    /* séries para um gráfico pequeno, se o estilo quiser */
+    serie: { dias: R.serie.dias, nota: R.serie.notaEquipe, atendA: R.serie.notaAtendA, atendB: R.serie.notaAtendB },
+    horas: R.horas, aguardandoPorHora: R.aguardandoPorHora, semAtividade: R.semAtividade,
+
+    fontes: R.fontes,
+    rodape: "Dados de " + R.diaTexto + " até " + R.corte + " · enviado " + R.enviadoEm,
+    aviso: "Modelo com dados de exemplo",
+
+    /* VERSÃO CURTA (v3): o que aparece na tela. Só número e no máximo 6 palavras por texto. */
+    curto: {
+      faixa: h.nota < 6 ? "Dia ruim" : h.nota < 8 ? "Dia de atenção" : "Dia bom",
+      frase: "Um cliente esperou " + F.min(e.maiorEspera) + ".",
+      numeros: [
+        { valor: String(e.aguardandoEquipe), rotulo: "aguardando", alerta: true },
+        { valor: F.min(e.maiorEspera), rotulo: "maior espera", alerta: true },
+        { valor: h.comp.primeira[0] + "/" + h.comp.primeira[1], rotulo: "no prazo", alerta: h.comp.primeira[0] / h.comp.primeira[1] < 0.5 }
+      ],
+      noite: "+" + R.desdeOCorte.novosAguardando + " novos desde " + R.corte,
+      media: "Média 30 dias: " + F.nota(R.periodos.d30.nota),
+      atendentes: R.atendentes.map((a) => ({ nome: a.nome, nota: F.nota(a.nota), faixa: nivel(a.nota),
+        linha: a.aguardando + " aguardando · " + a.vencidos + " fora do prazo", basePequena: a.base === "pequena" })),
+      foraDoPrazo: R.fila.filter((f) => f.vencido).map((f) => ({ lead: f.lead, resp: f.resp, espera: F.min(f.espera) })),
+      noPrazo: R.fila.filter((f) => !f.vencido).length + " no prazo",
+      campanhas: R.campanhas.map((c) => ({ id: c.id, nome: c.curto, leads: c.hoje.leads + " leads hoje",
+        visita: c.d30.visitasRealizadas ? F.brl(c.d30.gasto / c.d30.visitasRealizadas) : "—", visitaRotulo: "por visita (30 dias)" })),
+      campanhaFrase: R.vereditoCurto,
+      acoes: R.acoes.map((a) => ({ texto: a.curta, resp: a.respCurto || a.resp }))
+    },
+
+    /* SCORE de 0 a 1000 (no lugar da "nota de escola" 0–10): mesma conta dos 4 componentes, × 100.
+       Faixas: abaixo de 600 baixo, de 600 a 799 médio, 800 ou mais alto. */
+    score: (() => {
+      /* soma dos pontos já arredondados de cada componente, para a conta do <details> fechar exatamente; peso sem base é redistribuído */
+      const pontos = (comp) => {
+        const com = COMPS.filter(([k]) => comp[k][1]), p = com.reduce((t, [k]) => t + R.regua.pesos[k], 0);
+        return p ? com.reduce((t, [k]) => t + Math.round((1000 * R.regua.pesos[k] * comp[k][0]) / comp[k][1] / p), 0) : null;
+      };
+      const faixa = (v) => (v == null ? { chave: "sem", texto: "Sem base" } : v < 600 ? { chave: "ruim", texto: "Baixo" } : v < 800 ? { chave: "atencao", texto: "Médio" } : { chave: "bom", texto: "Alto" });
+      const v = pontos(h.comp), f = faixa(v);
+      return {
+        valor: v, texto: String(v), de: "de 1000", faixa: f,
+        titulo: "Score de hoje está " + f.texto.toLowerCase(),
+        media30: "Média 30 dias: " + pontos(R.periodos.d30.comp), media7: "Média 7 dias: " + pontos(R.periodos.d7.comp),
+        atendentes: R.atendentes.map((a) => { const s = pontos(a.comp); return { nome: a.nome, valor: s, texto: String(s), faixa: faixa(s),
+          linha: a.aguardando + " aguardando · " + a.vencidos + " fora do prazo", basePequena: a.base === "pequena" }; }),
+        /* quanto cada componente deu ao score (de 0 ao máximo do peso × 10) */
+        componentes: COMPS.map(([k, nome]) => { const [a, b] = h.comp[k]; return { nome, texto: a + " de " + b, pontos: b ? Math.round(R.regua.pesos[k] * 10 * a / b) : null, maximo: R.regua.pesos[k] * 10 }; }),
+        faixaDe: faixa
+      };
+    })(),
+
+    /* MEDIDOR em arco (estilo score de crédito): 5 segmentos do vermelho ao verde, preenchidos até o valor; o resto na cor da trilha.
+       Devolve um <svg> pronto; cor do número = currentColor e fonte herdada, então cada estilo controla pelo CSS do contêiner.
+       opções: valor, max (1000), tamanho em px (largura; 0 = 100% do contêiner), espessura, trilha, cores[5], numero (true), sub ("de 1000"),
+               tamNumero / tamSub (proporção do raio), pesoNumero, rotulo (aria) */
+    medidor(o = {}) {
+      const valor = o.valor ?? this.score.valor, max = o.max ?? 1000;
+      const cores = o.cores || ["#e5484d", "#f5a524", "#f2cc0c", "#9bcb3c", "#30a46c"];
+      const trilha = o.trilha || "rgba(127,127,127,.18)", esp = o.espessura ?? 18, r = 100, n = cores.length;
+      const varre = 220, gap = 6, ini = 90 + varre / 2, seg = (varre - gap * (n - 1)) / n;
+      const W = 2 * r + esp + 4, cx = W / 2, cy = r + esp / 2 + 2, H = cy + r * Math.sin((20 * Math.PI) / 180) + esp / 2 + 8;
+      const p = (g) => { const t = (g * Math.PI) / 180; return [(cx + r * Math.cos(t)).toFixed(2), (cy - r * Math.sin(t)).toFixed(2)]; };
+      const arco = (g1, g2, cor) => { const [x1, y1] = p(g1), [x2, y2] = p(g2); return `<path d="M${x1} ${y1}A${r} ${r} 0 ${g1 - g2 > 180 ? 1 : 0} 1 ${x2} ${y2}" stroke="${cor}" stroke-width="${esp}" stroke-linecap="round" fill="none"/>`; };
+      let s = "";
+      for (let i = 0; i < n; i++) {
+        const g1 = ini - i * (seg + gap), g2 = g1 - seg, cheio = Math.max(0, Math.min(1, (valor / max) * n - i));
+        s += arco(g1, g2, trilha);
+        if (cheio > 0.01) s += arco(g1, g1 - seg * cheio, cores[i]);
+      }
+      const num = o.numero === false ? "" :
+        `<text x="${cx}" y="${cy + r * 0.10}" text-anchor="middle" style="font-family:inherit;font-weight:${o.pesoNumero || 700};font-size:${r * (o.tamNumero || 0.62)}px;fill:currentColor;font-variant-numeric:tabular-nums;letter-spacing:-.02em">${F.esc(o.texto ?? String(valor))}</text>`
+        + (o.sub === "" ? "" : `<text x="${cx}" y="${cy + r * 0.41}" text-anchor="middle" style="font-family:inherit;font-weight:600;font-size:${r * (o.tamSub || 0.15)}px;fill:currentColor">${F.esc(o.sub ?? "de " + max)}</text>`);
+      const larg = o.tamanho ? `width="${o.tamanho}"` : `width="100%"`;
+      return `<svg class="medidor" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" ${larg} role="img" aria-label="${F.esc(o.rotulo || "Score " + valor + " de " + max)}" style="display:block;overflow:visible">${s}${num}</svg>`;
+    },
+
+    /* linha de pontos [x,y] de uma série com buracos (null), para SVG */
+    linha(valores, w, h, min = 0, max = 10, pad = 4) {
+      const n = valores.length, x = (i) => pad + (i * (w - 2 * pad)) / (n - 1), y = (v) => h - pad - ((v - min) * (h - 2 * pad)) / (max - min);
+      let d = "", novo = true;
+      valores.forEach((v, i) => { if (v == null) { novo = true; return; } d += (novo ? "M" : "L") + x(i).toFixed(1) + " " + y(v).toFixed(1); novo = false; });
+      const ult = valores.length - 1;
+      return { d, ultimo: valores[ult] == null ? null : [x(ult), y(valores[ult])], x, y };
+    },
+    pdf() { window.print(); },
+
+    /* LOGO da Unio: as quatro letras do arquivo oficial (web/public/marca/unio-insight-preto.svg, sem o "INSIGHT").
+       Preta por padrão; em fundo escuro, passe cor: "#fff" (preto sobre preto some). opções: altura (px), cor */
+    logo(o = {}) {
+      return `<svg class="logo-unio" viewBox="0 0 2132 495" role="img" aria-label="Unio" style="display:block;height:${o.altura || 20}px;width:auto;fill:${o.cor || "#000"};flex:none">`
+        + '<path d="M0,280.96V8.2h108.01v265.92c0,79.3,47.17,125.1,133.3,125.1s130.56-45.12,130.56-125.1V8.2h108.69v272.75c0,129.88-84.76,213.970-239.25,213.97S0,410.84,0,280.96Z"/>'
+        + '<path d="M1155.77,8.2v478.52h-129.2l-270.7-347.95v347.95h-109.37V8.2h135.35l265.24,341.12V8.2h108.69Z"/>'
+        + '<path d="M1328.2,8.2h108.69v478.52h-108.69V8.2Z"/>'
+        + '<path d="M1588.51,248.830c0-145.6,105.28-248.83,272.07-248.83s271.38,103.22,271.38,248.83-103.91,246.09-271.38,246.09-272.07-100.49-272.07-246.09ZM2020.54,248.83c0-88.18-60.84-153.81-160.64-153.81s-159.96,65.62-159.96,153.81,59.47,151.08,159.96,151.08,160.64-62.89,160.64-151.08Z"/>'
+        + "</svg>";
+    }
+  };
+})();
+</script>
+<script>
+/* Inspiração: painéis de TV de suporte com SLA (estilo Geckoboard): blocos de cor sólida e números gigantes, legíveis à distância.
+   Decisões v4: medidor de score (V.medidor) num bloco neutro, porque o arco já carrega a cor; os 3 números fora da meta na cor da faixa; atendentes com mini medidor; score à esquerda e 2 x 2 à direita no computador. */
+(function () {
+  "use strict";
+  const V = window.V, F = V.F, esc = F.esc, C = V.curto, S = V.score;
+  const corDia = "cor-" + S.faixa.chave;
+
+  const partesAviso = V.aviso.split(" · ");
+  document.getElementById("aviso").innerHTML = esc(partesAviso[0]) +
+    (partesAviso.length > 1 ? `<span class="resto"> · ${esc(partesAviso.slice(1).join(" · "))}</span>` : "");
+
+  /* 1. nota: os números fora da meta levam a cor da faixa do dia; os que estão na meta ficam neutros */
+  const veredito = `
+    <section class="veredito" aria-label="Nota do dia">
+      <div class="nota neutro">
+        <h2 class="titulo">${esc(S.titulo)}</h2>
+        <div class="med">${V.medidor({ trilha: "#2a3441", pesoNumero: 800 })}</div>
+        <span class="faixa ${esc(S.faixa.chave)}">${esc(S.faixa.texto)}</span>
+        <p class="frase">${esc(C.frase)}</p>
+      </div>
+      <ul class="nums">${C.numeros.map((n) => `
+        <li class="${n.alerta ? esc(corDia) : "neutro"}">
+          <span class="v">${esc(n.valor)}</span>
+          <span class="r">${esc(n.rotulo)}${n.alerta ? '<span class="vh"> (fora da meta)</span>' : ""}</span>
+        </li>`).join("")}
+      </ul>
+      <p class="tags"><span class="tag">${esc(C.noite)}</span><span class="tag">${esc(S.media30)}</span></p>
+    </section>`;
+
+  /* 2 a 5: neutros */
+  const atendentes = `
+      <section class="bloco" aria-labelledby="h-atd">
+        <h2 id="h-atd">Por atendente</h2>
+        <ul class="lista">${S.atendentes.map((a) => `
+          <li>
+            <div class="esq">
+              <p><span class="nome">${esc(a.nome)}</span><span class="faixa ${esc(a.faixa.chave)}">${esc(a.faixa.texto)}</span>${a.basePequena ? '<span class="etq">base pequena</span>' : ""}</p>
+              <p class="sub">${esc(a.linha)}</p>
+            </div>
+            <span class="mini-med">${V.medidor({ valor: a.valor, texto: a.texto, tamanho: 80, espessura: 22, sub: "", trilha: "#2a3441", pesoNumero: 800, tamNumero: 0.7, rotulo: "Score " + a.texto + " de 1000" })}</span>
+          </li>`).join("")}
+        </ul>
+      </section>`;
+
+  const fora = `
+      <section class="bloco" aria-labelledby="h-fora">
+        <h2 id="h-fora">Fora do prazo</h2>
+        <ul class="lista">${C.foraDoPrazo.map((f) => `
+          <li>
+            <div class="esq"><span class="nome">Lead ${esc(f.lead)}</span><span class="sub">${esc(f.resp)}</span></div>
+            <span class="dir">${esc(f.espera)}</span>
+          </li>`).join("")}
+        </ul>
+        <p class="cinza">${esc(C.noPrazo)}</p>
+      </section>`;
+
+  const campanhas = `
+      <section class="bloco" aria-labelledby="h-camp">
+        <h2 id="h-camp">Campanhas</h2>
+        <div class="camps">${C.campanhas.map((c) => `
+          <div class="camp">
+            <span class="nome">${esc(c.nome)}</span>
+            <p class="v">${esc(c.visita)}</p>
+            <p class="sub">${esc(c.visitaRotulo)}</p>
+            <p class="sub">${esc(c.leads)}</p>
+          </div>`).join("")}
+        </div>
+        <p class="fraseb">${esc(C.campanhaFrase)}</p>
+      </section>`;
+
+  const hoje = `
+      <section class="bloco hoje" aria-labelledby="h-hoje">
+        <h2 id="h-hoje">Hoje</h2>
+        <ol class="lista">${C.acoes.map((a) => `
+          <li><span class="esq">${esc(a.texto)}</span><span class="dir">${esc(a.resp)}</span></li>`).join("")}
+        </ol>
+      </section>`;
+
+  const calc = `
+      <details class="calc">
+        <summary>Como o score é calculado</summary>
+        <ul class="lista">${S.componentes.map((c) => `
+          <li>
+            <div class="esq"><p>${esc(c.nome)}</p><p class="sub">${esc(c.texto)}</p></div>
+            <span class="dir">${esc(c.pontos == null ? "—" : c.pontos)} <small>de ${esc(c.maximo)}</small></span>
+          </li>`).join("")}
+          <li><div class="esq"><p><b>Score</b></p></div><span class="dir">${esc(S.texto)} <small>${esc(S.de)}</small></span></li>
+        </ul>
+      </details>`;
+
+  const rodape = `
+      <footer class="rod">
+        <p>Dados até ${esc(V.corte)} · enviado ${esc(V.enviadoEm)}</p>
+        <div class="bts">
+          <button type="button" class="bt pri" id="bt-pdf">Salvar em PDF</button>
+          <a class="bt" href="painel.html?e=08">Painel completo</a>
+        </div>
+      </footer>`;
+
+  document.getElementById("app").innerHTML = `
+    <header class="topo"><div class="marca">${V.logo({ altura: 16, cor: "#eef2f6" })}</div><h1>${esc(V.dia)}</h1></header>
+    <div class="corpo">
+      ${veredito}
+      <div class="direita">
+        <div class="blocos">${atendentes}${fora}${campanhas}${hoje}</div>
+        ${calc}${rodape}
+      </div>
+    </div>`;
+  document.getElementById("bt-pdf").addEventListener("click", () => V.pdf());
+  window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+})();
+</script>
+<script>{
+const alvo = (h) => { let m = h.match(/painel\.html\?e=(\d\d)/); if (m) return "painel-" + m[1];
+  m = h.match(/estilo-(\d\d)[\w-]*\.html/); if (m) return "resumo-" + m[1]; return null; };
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest && ev.target.closest("a[href]"); if (!a) return;
+  const h = a.getAttribute("href"); if (!h || h[0] === "#" || /^https?:/.test(h)) return;
+  const r = alvo(h); if (!r) return;
+  ev.preventDefault();
+  if (window.parent !== window) parent.postMessage({ tela: r }, "*");
+  else location.href = r.replace("resumo-", "estilo-") + ".html";
+}, true);
+}</script></body>
+</html>

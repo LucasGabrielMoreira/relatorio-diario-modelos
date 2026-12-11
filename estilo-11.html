@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilo 11 · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<style>
+/* Referência: "Corbel — Sales Analytics Dashboard" (21st.dev, @codeandchill, licença MIT), paleta mono.
+   Mesma linguagem: fundo #efefed, cartões de raio 22 em preto/branco/cinzas, Urbanist, medidor com marcas e ponteiro,
+   barras hachuradas com a barra do dia em degradê e balão, mapa de calor, rosca e doca flutuante.
+   Diferenças deliberadas: textos de no mínimo 13–14 px (pedido do responsável) e o arco do score do vermelho ao verde. */
+.cb{--bg:#efefed;--surface:#fcfcfb;--glass:rgba(255,255,255,.64);--well:rgba(17,17,17,.06);--line:rgba(17,17,17,.09);--line-2:rgba(17,17,17,.17);
+  --text:#121212;--muted:#4f4f4c;--faint:#636360;--pill:#121212;--on-pill:#f6f6f4;
+  --k1:#121212;--k1-text:#f3f7f8;--k2:#ffffff;--k3:#e2e2de;--k4:#d2d2cd;
+  --hatch:rgba(0,0,0,.16);--hatch-bg:rgba(0,0,0,.035);
+  --heat-0:#e8e8e5;--heat-1:#d0d0cc;--heat-2:#a6a6a1;--heat-3:#696965;--heat-4:#121212;
+  --up:#22735c;--up-soft:#d5eee4;--down:#b1412a;--down-soft:#f8e1da;
+  --shadow:0 1px 0 rgba(255,255,255,.8) inset,0 22px 44px -30px rgba(0,0,0,.22)}
+.cb[data-theme="dark"]{--bg:#0e0e0e;--surface:#191919;--glass:rgba(255,255,255,.05);--well:rgba(255,255,255,.08);--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.17);
+  --text:#f1f1ee;--muted:#b3b3ae;--faint:#9d9d98;--pill:#f1f1ee;--on-pill:#121212;
+  --k1:#f1f1ee;--k1-text:#121212;--k2:#1c1c1c;--k3:#262625;--k4:#31312f;
+  --hatch:rgba(255,255,255,.2);--hatch-bg:rgba(255,255,255,.04);
+  --heat-0:#1d1d1c;--heat-1:#3a3a38;--heat-2:#62625f;--heat-3:#a3a39e;--heat-4:#f1f1ee;
+  --up:#6fd3b0;--up-soft:rgba(111,211,176,.14);--down:#f2937c;--down-soft:rgba(242,147,124,.14);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -30px rgba(0,0,0,.7)}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg)}
+body{font-family:Urbanist,"Avenir Next",Avenir,"Segoe UI Variable Display",system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.cb{min-height:100vh;background:var(--bg);color:var(--text)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:8px}
+.aviso{font-size:13px;font-weight:600;text-align:center;padding:7px 12px;color:var(--muted);background:var(--well)}
+.wrap{max-width:1600px;margin:0 auto;padding:0 16px 120px}
+
+/* topo */
+.top{display:flex;align-items:center;justify-content:space-between;height:72px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--pill);color:var(--on-pill);display:grid;place-items:center;font-weight:700;font-size:17px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);display:grid;place-items:center;font-weight:700;font-size:13px}
+.titulo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.7px}
+.vivo{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
+.vivo i{width:7px;height:7px;border-radius:50%;background:var(--down)}
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.abas{display:inline-flex;padding:3px;border-radius:999px;background:var(--well)}
+.abas button{height:34px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.abas button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.data{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--muted);flex:1;justify-content:center;min-width:180px}
+.acoes-topo{display:flex;gap:8px}
+.bt{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.bt.claro{background:var(--surface);border:1px solid var(--line-2)}
+.bt.escuro{background:var(--pill);color:var(--on-pill)}
+.bt svg,.data svg{width:16px;height:16px}
+
+/* cartões de número */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.kpi{border-radius:22px;padding:16px 16px 14px;display:flex;flex-direction:column;min-height:150px;position:relative;overflow:hidden}
+.kpi:nth-child(1){background:var(--k1);color:var(--k1-text)}
+.kpi:nth-child(2){background:var(--k2)}
+.kpi:nth-child(3){background:var(--k3)}
+.kpi:nth-child(4){background:var(--k4)}
+.kpi h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;opacity:.82}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.65px;margin-top:8px;line-height:1.1}
+.kpi .meio{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;flex:1}
+.kpi .sub{font-size:13px;margin-top:6px;opacity:.75;line-height:1.35}
+.selo{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:7px;font-size:13px;font-weight:700;white-space:nowrap}
+.selo.baixo{background:var(--down-soft);color:var(--down)}
+.selo.alto{background:var(--up-soft);color:var(--up)}
+.kpi:nth-child(1) .selo.baixo{background:rgba(242,147,124,.18);color:#f6a993}
+.cb[data-theme="dark"] .kpi:nth-child(1) .selo.baixo{background:#f8e1da;color:#b1412a}
+.selo svg{width:12px;height:12px}
+.kpi .rodape{margin-top:10px;padding-top:9px;border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 14%,transparent)}
+.kpi .rodape a{font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.mini{flex:none}
+.info{width:14px;height:14px;opacity:.7;flex:none}
+
+/* blocos */
+.grade{display:grid;gap:10px}
+.bloco{border-radius:22px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px 16px;position:relative}
+.bloco.preto{background:var(--k1);color:var(--k1-text);border:0}
+.bloco header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bloco h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;letter-spacing:-.01em}
+.bloco .aux{font-size:14px;color:var(--muted);font-weight:500}
+.bloco.preto .aux{color:inherit;opacity:.7}
+
+/* score */
+.score{display:grid;gap:8px;align-items:center}
+.medidor{position:relative;max-width:340px;width:100%;margin:0 auto}
+.medidor>svg{display:block;width:100%;height:auto;overflow:visible}
+.medidor .centro{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.medidor .n{font-size:40px;font-weight:600;letter-spacing:-1px;line-height:1;display:inline-flex;align-items:center;gap:8px}
+.medidor .de{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:4px}
+.score .texto h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.score .texto p{font-size:15px;opacity:.78;margin-top:4px}
+.link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link svg{width:15px;height:15px}
+
+/* barras */
+.alterna{display:inline-flex;padding:3px;border-radius:999px;background:var(--well)}
+.alterna button{height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.alterna button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grafico{position:relative;height:250px;margin-top:6px;padding-left:34px}
+.grafico .eixo{position:absolute;left:34px;right:0;border-top:1px dashed var(--line-2)}
+.grafico .eixo span{position:absolute;left:-34px;top:-8px;font-size:12px;font-weight:600;color:var(--faint)}
+.grafico .media{position:absolute;left:34px;right:0;border-top:1.5px dashed var(--muted);z-index:1}
+.grafico .media b{position:absolute;left:4px;top:-12px;font-size:13px;font-weight:700;background:var(--surface);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px}
+.colunas{position:absolute;left:34px;right:0;top:0;bottom:24px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;gap:4px}
+.col{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.col button{width:min(100%,34px);border-radius:999px;border:1px solid var(--line-2);background:repeating-linear-gradient(-45deg,var(--hatch) 0 1.4px,transparent 1.4px 6px),var(--hatch-bg);position:relative;min-height:14px}
+.col.sel button{background:linear-gradient(to top,var(--pill) 45%,color-mix(in srgb,var(--pill) 35%,var(--bg)));border-color:transparent}
+.col.sel button::after{content:"";position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--surface);border:3px solid color-mix(in srgb,var(--pill) 30%,var(--bg))}
+.rot{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:var(--faint)}
+.col.sel .rot{color:var(--text)}
+.balao{position:absolute;z-index:3;background:var(--pill);color:var(--on-pill);border-radius:12px;padding:10px 12px;min-width:150px;font-size:13.5px;transform:translate(-50%,-100%);pointer-events:none;box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+.balao b{display:block;font-size:14px;margin-bottom:6px}
+.balao div{display:flex;justify-content:space-between;gap:14px;opacity:.85;line-height:1.6}
+.balao div span:last-child{font-weight:700;opacity:1}
+
+/* mapa de calor */
+.calor{display:grid;grid-template-columns:64px repeat(6,1fr);gap:5px;align-items:center}
+.calor .d{font-size:13px;font-weight:600;color:var(--muted);text-align:center}
+.calor .f{font-size:13px;font-weight:600;color:var(--muted)}
+.calor .c{height:28px;border-radius:8px}
+.leg{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.leg i{width:13px;height:13px;border-radius:4px}
+
+/* rosca e listas */
+.total{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.total .v{font-size:30px;font-weight:600;letter-spacing:-.8px}
+.total .sub{font-size:14px;color:var(--muted);margin-top:2px}
+.lista{list-style:none;padding:0;margin-top:14px}
+.lista li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px;border-top:1px solid var(--line)}
+.lista li:first-child{border-top:0}
+.lista .q{display:flex;align-items:center;gap:9px;font-weight:500;min-width:0}
+.lista .q i{width:10px;height:10px;border-radius:3px;flex:none}
+.lista .r{font-weight:700;white-space:nowrap}
+.lista .r small{font-weight:500;color:var(--muted);font-size:13px;margin-left:4px}
+.rosca{width:128px;position:relative}
+.rosca svg{display:block;width:100%;height:auto;transform:rotate(-90deg)}
+.rosca .meio{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rosca .meio b{font-size:24px;font-weight:600;letter-spacing:-.5px}
+.rosca .meio span{font-size:13px;color:var(--muted);font-weight:600}
+.frase{font-size:14.5px;color:var(--muted);margin-top:10px;font-weight:500}
+.tag{font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--down-soft);color:var(--down);margin-left:6px}
+.ok{color:var(--muted);font-weight:600;font-size:14px}
+.acao{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--line);font-size:15px}
+.acao:first-child{border-top:0}
+.acao .k{width:26px;height:26px;border-radius:8px;background:var(--pill);color:var(--on-pill);display:grid;place-items:center;font-size:13px;font-weight:700}
+.acao .p{font-size:14px;color:var(--muted);font-weight:600}
+
+details.calc{margin-top:10px}
+details.calc summary{cursor:pointer;font-size:15px;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+details.calc summary::-webkit-details-marker{display:none}
+details.calc summary::after{content:"+";font-size:20px;font-weight:500}
+details.calc[open] summary::after{content:"–"}
+details.calc table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
+details.calc td{padding:9px 0;border-top:1px solid var(--line)}
+details.calc td:last-child{text-align:right;font-weight:700}
+details.calc p{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+/* doca */
+.doca{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:7px;border-radius:999px;background:var(--pill);color:var(--on-pill);z-index:10;box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.doca a,.doca button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;color:inherit;text-decoration:none}
+.doca .atual{background:color-mix(in srgb,var(--on-pill) 16%,transparent)}
+.doca .atual::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.doca svg{width:19px;height:19px}
+.doca .sep{width:1px;height:24px;background:color-mix(in srgb,var(--on-pill) 22%,transparent);margin:0 3px}
+.doca .cont{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:#8e8e89;color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.doca .ponto{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:#e5484d;border:1.5px solid var(--pill)}
+.rodape-pag{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--muted);margin-top:18px}
+
+@media (min-width:700px){
+  .wrap{padding:0 24px 120px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .kpi{min-height:162px;padding:18px 20px 16px}
+  .score{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1024px){
+  .wrap{padding:0 38px 60px 104px}
+  .doca{left:20px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}
+  .doca .sep{width:24px;height:1px;margin:3px 0}
+  .grade.l1{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .grade.l2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .grade.l3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bloco{padding:20px 22px}
+  .score{grid-template-columns:1fr}
+  .grafico{height:270px}
+  .calor{grid-template-columns:80px repeat(6,1fr);gap:7px}
+  .calor .c{height:34px}
+}
+@media print{.doca,.acoes-topo,.alterna,.abas{display:none!important}.bloco,.kpi{break-inside:avoid}.cb,html,body{background:#fff}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="cb" id="raiz" data-theme="light"></div>
+<script>/* Dados de EXEMPLO do relatório diário (nenhum número aqui é real). Mesma estrutura que o Insight vai gerar todo dia:
+   os 10 modelos leem este objeto, então trocar o modelo não muda o conteúdo, só a forma de mostrar.
+   Clientes aparecem só pelo número do lead no CV (nunca nome ou telefone). Atendentes: fictícios. */
+window.RELATORIO = {
+  exemplo: true,
+  dia: "2026-12-10", diaTexto: "quinta-feira, 10 de dezembro", diaCurto: "10/12",
+  corte: "18h30", enviadoEm: "sexta, 11/12 às 08h00", link: "insight.unio.com.br/r/diario",
+
+  regua: {
+    expediente: "seg a sex, 08h às 18h · sáb, 09h às 13h",
+    primeiraResposta: 30, continuidade: 60,
+    oficial: false, // sem régua da empresa: valem as referências do prompt
+    pesos: { primeira: 35, continuidade: 25, retornos: 25, gestao: 15 },
+    qualificado: "respondeu, tem interesse em uma tipologia à venda e capacidade de compra compatível (a definir com o comercial)"
+  },
+
+  /* números do dia (até o corte) e dos períodos; a nota é calculada pelos totais de cada componente */
+  periodos: {
+    hoje: { rotulo: "Hoje", gasto: 312.40, leads: 14, respostaHumana: 11, clientesResponderam: 8, conversasAtendidas: 23,
+      voltaram: 6, voltaramAvancar: 4, voltaramCobrar: 2, mediana1a: 72, alemPrazo: 7, nota: 5.0,
+      comp: { primeira: [5, 12], continuidade: [9, 16], retornos: [2, 4], gestao: [6, 10] } },
+    d7: { rotulo: "7 dias", gasto: 2019.40, leads: 66, respostaHumana: 56, clientesResponderam: 44, conversasAtendidas: 139,
+      voltaram: 31, voltaramAvancar: 22, voltaramCobrar: 9, mediana1a: 48, alemPrazo: 29, nota: 6.3,
+      comp: { primeira: [38, 66], continuidade: [61, 92], retornos: [11, 17], gestao: [41, 63] } },
+    d30: { rotulo: "30 dias", gasto: 8717.40, leads: 278, respostaHumana: 245, clientesResponderam: 190, conversasAtendidas: 604,
+      voltaram: 128, voltaramAvancar: 97, voltaramCobrar: 31, mediana1a: 41, alemPrazo: 112, nota: 6.6,
+      comp: { primeira: [176, 291], continuidade: [268, 390], retornos: [52, 77], gestao: [180, 262] } }
+  },
+  orcamento: { rotulo: "dezembro", mes: 9000, gastoMes: 2942.40, saldo: 6057.60 },
+
+  atendentes: [
+    { nome: "Atendente A", nota: 4.0, base: "ok", mediana1a: 94, maiorEspera: 185, aguardando: 6, vencidos: 3,
+      comp: { primeira: [3, 9], continuidade: [6, 12], retornos: [1, 3], gestao: [4, 8] },
+      motivo: "6 dos 9 novos esperaram mais de 30 min; a fila acumulou entre 12h10 e 13h40." },
+    { nome: "Atendente B", nota: 8.2, base: "pequena", mediana1a: 21, maiorEspera: 38, aguardando: 1, vencidos: 0,
+      comp: { primeira: [2, 3], continuidade: [3, 4], retornos: [1, 1], gestao: [2, 2] },
+      motivo: "Respondeu 2 dos 3 novos no prazo; poucos atendimentos para comparar." }
+  ],
+  esperaDistribuicao: { mediana: 18, maior: 52, casos: 3 },
+  fatorDoDia: "A primeira resposta pesou: 7 dos 12 novos esperaram mais de 30 min de expediente, a maioria entre 12h e 14h.",
+
+  /* fechamento: situação dos atendimentos em aberto */
+  emAberto: { aguardandoEquipe: 7, vencidos: 3, deDiasAnteriores: 2, aguardandoCliente: 9, proximoPasso: 4, visitaAmanha: 1, maiorEspera: 185 },
+  fila: [
+    { lead: "41.287", campanha: "09", resp: "Atendente A", espera: 185, motivo: "Novo, sem resposta humana", vencido: true },
+    { lead: "41.301", campanha: "09", resp: "Atendente A", espera: 140, motivo: "Cobrou o retorno prometido", vencido: true, cobranca: true },
+    { lead: "40.977", campanha: "16", resp: "Atendente A", espera: 96, motivo: "Pediu a tabela de valores", vencido: true, anterior: true },
+    { lead: "41.318", campanha: "09", resp: "Atendente B", espera: 38, motivo: "Perguntou da planta 2 suítes", vencido: false },
+    { lead: "40.902", campanha: "09", resp: "Atendente A", espera: 31, motivo: "Voltou para remarcar a visita", vencido: false, anterior: true },
+    { lead: "41.312", campanha: "16", resp: "Atendente A", espera: 24, motivo: "Novo, só o bot respondeu", vencido: false },
+    { lead: "41.320", campanha: "16", resp: "Atendente A", espera: 12, motivo: "Novo, chegou às 18h18", vencido: false }
+  ],
+  desdeOCorte: { mensagens: 11, novosAguardando: 3, cobrancas: 1, ate: "08h00" },
+
+  /* linha do tempo do expediente: chegadas e respostas (para os modelos de linha do tempo) */
+  horas: ["08h", "09h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h"],
+  chegadas: [2, 1, 3, 1, 2, 1, 1, 0, 1, 1, 1],
+  aguardandoPorHora: [2, 1, 2, 1, 3, 4, 4, 2, 2, 3, 7],
+  semAtividade: { de: "12h10", ate: "13h40", aguardando: 3 },
+  /* média de clientes aguardando a equipe por dia e faixa de horário nas últimas 4 semanas (mapa de calor) */
+  esperaSemana: {
+    dias: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+    faixas: ["08h–10h", "10h–12h", "12h–14h", "14h–16h", "16h–18h"],
+    valores: [[1, 1, 2, 1, 2, 1], [2, 1, 2, 2, 1, 3], [5, 4, 5, 6, 4, 2], [2, 3, 2, 3, 2, 0], [3, 2, 3, 4, 5, 0]]
+  },
+
+  campanhas: [
+    { id: "09", nome: "09 · WhatsApp SC e RS", curto: "Campanha 09", plataforma: "Meta",
+      hoje: { gasto: 198.20, leads: 9, avaliados: 6, qualificados: 4, aguardando: 3, nota: 6.7 },
+      d30: { gasto: 5513.20, leads: 194, avaliados: 150, qualificados: 69, nota: 4.6, visitasAgendadas: 6, visitasRealizadas: 3, propostas: 2, vendas: 0, vendasOrigem: 0 } },
+    { id: "16", nome: "16 · WhatsApp Florianópolis", curto: "Campanha 16", plataforma: "Meta",
+      hoje: { gasto: 114.20, leads: 5, avaliados: 4, qualificados: 1, aguardando: 1, nota: 2.5 },
+      d30: { gasto: 3204.20, leads: 84, avaliados: 64, qualificados: 32, nota: 5.0, visitasAgendadas: 5, visitasRealizadas: 4, propostas: 2, vendas: 1, vendasOrigem: 1 } }
+  ],
+  veredito: "A 16 custa mais por lead, mas leva mais gente à visita: R$ 801 por visita realizada contra R$ 1.838 da 09.",
+  ressalva: "Hoje só 10 leads foram avaliados; a diferença de qualificação ainda é inconclusiva.",
+
+  leitura: "O dia perdeu na primeira resposta: às 13h havia 4 clientes aguardando e nenhuma mensagem enviada desde 12h10.",
+  causa: { etapa: "Primeira resposta", dado: "7 de 12 novos além de 30 min; intervalo sem atividade de 12h10 a 13h40 com 3 clientes aguardando",
+    hipotese: "Almoço sem cobertura. Para confirmar: registrar a escala do horário de almoço no Gestão." },
+  acoes: [
+    { acao: "Responder até 9h os 7 clientes que ficaram aguardando ontem, começando pelo lead 41.287.", resp: "Atendente A", indicador: "Fila zerada às 9h",
+      curta: "Zerar a fila até 9h" },
+    { acao: "Combinar quem cobre o WhatsApp entre 12h e 14h.", resp: "Gestor comercial", indicador: "Maior espera abaixo de 1 h",
+      curta: "Cobrir o WhatsApp no almoço", respCurto: "Gestor" },
+    { acao: "Avaliar os 4 leads de hoje que ainda não têm qualificação.", resp: "Atendente B", indicador: "100% dos leads avaliados em 24 h",
+      curta: "Qualificar os 4 leads novos" }
+  ],
+  vereditoCurto: "A 16 traz visita pela metade do custo.",
+  historicoAcoes: [
+    { dia: "09/12", acao: "Devolver os 3 retornos prometidos vencidos", feito: "2 de 3 feitos", evolucao: "Retornos no prazo: 33% → 50%" },
+    { dia: "08/12", acao: "Responder a fila do fim de semana até 10h", feito: "Feito", evolucao: "1ª resposta no prazo: 38% → 58%" }
+  ],
+
+  /* 30 dias (11/11 a 10/12): gasto por campanha, leads, qualificados, visitas e notas */
+  serie: {
+    dias: ["11/11","12/11","13/11","14/11","15/11","16/11","17/11","18/11","19/11","20/11","21/11","22/11","23/11","24/11","25/11",
+           "26/11","27/11","28/11","29/11","30/11","01/12","02/12","03/12","04/12","05/12","06/12","07/12","08/12","09/12","10/12"],
+    gasto09: [190,201,185,196,170,160,205,199,188,192,186,150,148,197,203,194,190,182,160,155,201,196,188,190,185,152,149,199,204,198.2],
+    gasto16: [110,112,108,115,100,96,118,114,109,111,108,90,88,113,116,112,110,107,95,92,115,114,109,111,108,91,88,113,117,114.2],
+    leads09: [8,7,9,6,4,3,8,7,9,8,6,3,2,9,8,7,8,6,3,3,9,8,7,8,7,3,2,8,9,9],
+    leads16: [3,4,3,2,2,1,4,3,3,4,3,1,1,4,3,3,4,3,1,1,4,3,4,3,3,1,1,3,4,5],
+    qualif09: [3,2,4,2,1,1,3,2,4,3,2,1,0,4,3,2,3,2,1,1,3,3,2,3,2,1,0,3,4,4],
+    qualif16: [1,2,1,1,1,0,2,1,1,2,1,0,0,2,1,1,2,1,0,1,2,1,2,1,1,0,0,1,2,1],
+    visitas: [0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1],
+    notaEquipe: [6.8,7.1,6.5,6.9,null,null,7.2,6.6,6.4,6.9,6.1,null,null,6.0,6.7,6.3,6.8,6.2,null,null,6.9,6.4,6.6,6.1,5.9,null,null,6.8,6.2,5.0],
+    notaAtendA:  [6.5,6.9,6.1,6.6,null,null,7.0,6.2,6.0,6.6,5.7,null,null,5.6,6.4,6.0,6.5,5.8,null,null,6.6,6.1,6.3,5.7,5.4,null,null,6.5,5.9,4.0],
+    notaAtendB:  [7.9,8.0,7.6,8.1,null,null,8.2,7.8,7.5,8.0,7.3,null,null,7.4,7.9,7.6,8.0,7.5,null,null,8.1,7.7,7.9,7.6,7.4,null,null,8.0,7.6,8.2],
+    qualNota09: [3.8,4.0,4.4,3.3,2.5,3.3,3.8,2.9,4.4,3.8,3.3,3.3,0,4.4,3.8,2.9,3.8,3.3,3.3,3.3,3.3,3.8,2.9,3.8,2.9,3.3,0,3.8,4.4,6.7],
+    qualNota16: [3.3,5.0,3.3,5.0,5.0,0,5.0,3.3,3.3,5.0,3.3,0,0,5.0,3.3,3.3,5.0,3.3,0,10,5.0,3.3,5.0,3.3,3.3,0,0,3.3,5.0,2.5]
+  },
+  fontes: "Meta Ads (gasto), Painel do Gestor via Evolution (mensagens, respostas e responsável), CV CRM (qualificação, visitas, propostas e vendas)"
+};
+</script>
+<script>/* Base dos 10 estilos (v2): lê ../dados.js e entrega o conteúdo já calculado e formatado em window.V.
+   Os estilos só desenham: todos mostram os mesmos números, na mesma ordem de importância.
+   Conteúdo enxuto do relatório das 08h:
+     1. veredito (nota do dia, faixa, frase, 3 números de pressão)   4. campanhas 09 x 16
+     2. por atendente                                                 5. o que fazer hoje (causa + 3 ações)
+     3. quem está esperando agora (fila)                              6. como a nota foi calculada (4 componentes) */
+(function () {
+  const R = window.RELATORIO;
+  const nf = (d) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const F = {
+    n: (v, d = 0) => nf(d).format(Number(v)),
+    brl: (v, d = 0) => "R$ " + nf(d).format(Number(v)),
+    nota: (v) => (v == null ? "—" : nf(1).format(v)),
+    pct: (a, b) => (b ? Math.round((100 * a) / b) + "%" : "—"),
+    min: (m) => (m >= 60 ? Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0") : m + " min"),
+    esc: (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+  };
+  /* faixa da nota: abaixo de 6 é dia ruim, de 6 a 7,9 pede atenção, 8 ou mais é bom */
+  const nivel = (v) => (v == null ? { chave: "sem", texto: "Sem base" } : v < 6 ? { chave: "ruim", texto: "Ruim" }
+    : v < 8 ? { chave: "atencao", texto: "Atenção" } : { chave: "bom", texto: "Bom" });
+
+  const COMPS = [
+    ["primeira", "Primeira resposta", "novos clientes respondidos por uma pessoa em até " + R.regua.primeiraResposta + " min"],
+    ["continuidade", "Continuidade", "novas perguntas respondidas em até " + R.regua.continuidade + " min"],
+    ["retornos", "Retornos combinados", "retornos prometidos e entregues no prazo"],
+    ["gestao", "Casos em aberto", "casos em dia e com situação definida no fechamento"]
+  ];
+  const componentes = (comp) => COMPS.map(([chave, nome, desc]) => {
+    const [ok, total] = comp[chave];
+    const p = total ? ok / total : null;
+    return { chave, nome, desc, peso: R.regua.pesos[chave], ok, total, fracao: p, pct: F.pct(ok, total),
+      texto: ok + " de " + total, nivel: nivel(p == null ? null : p * 10),
+      /* pontos que o componente deu à nota (de 0 a peso/10), com 2 casas para a soma bater com a nota */
+      pontos: p == null ? null : Math.round(R.regua.pesos[chave] * p * 10) / 100,
+      pontosTxt: p == null ? "—" : F.n(Math.round(R.regua.pesos[chave] * p * 10) / 100, 2), maximoTxt: F.n(R.regua.pesos[chave] / 10, 2) };
+  });
+
+  const h = R.periodos.hoje, e = R.emAberto;
+  const camp = R.campanhas.map((c) => ({
+    id: c.id, nome: c.nome, curto: c.curto,
+    hoje: { gasto: F.brl(c.hoje.gasto), leads: c.hoje.leads, qualificados: c.hoje.qualificados + " de " + c.hoje.avaliados,
+      nota: F.nota(c.hoje.nota), nivel: nivel(c.hoje.nota), aguardando: c.hoje.aguardando },
+    d30: { gasto: F.brl(c.d30.gasto), leads: c.d30.leads, custoLead: F.brl(c.d30.gasto / c.d30.leads),
+      qualificadosPct: F.pct(c.d30.qualificados, c.d30.avaliados), qualificados: c.d30.qualificados + " de " + c.d30.avaliados,
+      visitas: c.d30.visitasRealizadas, custoVisita: c.d30.visitasRealizadas ? F.brl(c.d30.gasto / c.d30.visitasRealizadas) : "—",
+      vendas: c.d30.vendas, nota: F.nota(c.d30.nota) },
+    bruto: c
+  }));
+
+  window.V = {
+    F, faixa: nivel, /* faixa(valor) devolve {chave, texto}; V.nivel (abaixo) é a faixa da nota do dia */
+    exemplo: R.exemplo,
+    dia: R.diaTexto, diaCurto: R.diaCurto, corte: R.corte, enviadoEm: R.enviadoEm,
+
+    /* 1. veredito */
+    nota: h.nota, notaTxt: F.nota(h.nota), nivel: nivel(h.nota),
+    manchete: "Dia ruim no atendimento: nota " + F.nota(h.nota) + " e um cliente esperou " + F.min(e.maiorEspera) + ".",
+    leitura: R.leitura,
+    pressao: [
+      { rotulo: "Aguardando agora", valor: String(e.aguardandoEquipe), nota: e.vencidos + " passaram do prazo", alerta: true },
+      { rotulo: "Maior espera", valor: F.min(e.maiorEspera), nota: "de expediente", alerta: true },
+      { rotulo: "1ª resposta no prazo", valor: h.comp.primeira[0] + " de " + h.comp.primeira[1], nota: "até " + R.regua.primeiraResposta + " min", alerta: h.comp.primeira[0] / h.comp.primeira[1] < 0.5 }
+    ],
+    desdeOCorte: "Desde o corte das " + R.corte + " até as " + R.desdeOCorte.ate + ": " + R.desdeOCorte.novosAguardando + " clientes novos aguardando e " + R.desdeOCorte.cobrancas + " cobrança.",
+    tendencia: { d7: F.nota(R.periodos.d7.nota), d30: F.nota(R.periodos.d30.nota),
+      texto: "Média de 7 dias " + F.nota(R.periodos.d7.nota) + " · 30 dias " + F.nota(R.periodos.d30.nota) },
+    numerosDia: [
+      { rotulo: "Leads novos", valor: String(h.leads) },
+      { rotulo: "Conversas atendidas", valor: String(h.conversasAtendidas) },
+      { rotulo: "Investido no dia", valor: F.brl(h.gasto) }
+    ],
+
+    /* 2. por atendente */
+    atendentes: R.atendentes.map((a) => ({
+      nome: a.nome, nota: a.nota, notaTxt: F.nota(a.nota), nivel: nivel(a.nota), basePequena: a.base === "pequena",
+      maiorEspera: F.min(a.maiorEspera), aguardando: a.aguardando, vencidos: a.vencidos,
+      primeira: a.comp.primeira[0] + " de " + a.comp.primeira[1], mediana: F.min(a.mediana1a), motivo: a.motivo,
+      componentes: componentes(a.comp)
+    })),
+
+    /* 3. fila */
+    fila: R.fila.map((f) => ({ lead: f.lead, campanha: f.campanha, resp: f.resp, espera: f.espera, esperaTxt: F.min(f.espera),
+      motivo: f.motivo, vencido: f.vencido, cobranca: !!f.cobranca, anterior: !!f.anterior })),
+    filaResumo: e.aguardandoEquipe + " aguardando a equipe · " + e.vencidos + " fora do prazo · " + e.aguardandoCliente + " aguardando o cliente",
+
+    /* 4. campanhas */
+    campanhas: camp,
+    veredito: R.veredito, ressalva: R.ressalva,
+    orcamento: { mes: R.orcamento.rotulo, gasto: F.brl(R.orcamento.gastoMes), total: F.brl(R.orcamento.mes),
+      pct: Math.round((100 * R.orcamento.gastoMes) / R.orcamento.mes) },
+
+    /* 5. o que fazer hoje */
+    causa: R.causa, acoes: R.acoes, historico: R.historicoAcoes,
+
+    /* 6. como a nota foi calculada */
+    componentes: componentes(h.comp),
+    regra: "Nota = soma de cada componente × peso (35, 25, 25, 15). Prazos: " + R.regua.primeiraResposta + " min para a primeira resposta e "
+      + R.regua.continuidade + " min para cada nova pergunta, contados só no expediente (" + R.regua.expediente + ").",
+
+    /* séries para um gráfico pequeno, se o estilo quiser */
+    serie: { dias: R.serie.dias, nota: R.serie.notaEquipe, atendA: R.serie.notaAtendA, atendB: R.serie.notaAtendB },
+    horas: R.horas, aguardandoPorHora: R.aguardandoPorHora, semAtividade: R.semAtividade,
+
+    fontes: R.fontes,
+    rodape: "Dados de " + R.diaTexto + " até " + R.corte + " · enviado " + R.enviadoEm,
+    aviso: "Modelo com dados de exemplo",
+
+    /* VERSÃO CURTA (v3): o que aparece na tela. Só número e no máximo 6 palavras por texto. */
+    curto: {
+      faixa: h.nota < 6 ? "Dia ruim" : h.nota < 8 ? "Dia de atenção" : "Dia bom",
+      frase: "Um cliente esperou " + F.min(e.maiorEspera) + ".",
+      numeros: [
+        { valor: String(e.aguardandoEquipe), rotulo: "aguardando", alerta: true },
+        { valor: F.min(e.maiorEspera), rotulo: "maior espera", alerta: true },
+        { valor: h.comp.primeira[0] + "/" + h.comp.primeira[1], rotulo: "no prazo", alerta: h.comp.primeira[0] / h.comp.primeira[1] < 0.5 }
+      ],
+      noite: "+" + R.desdeOCorte.novosAguardando + " novos desde " + R.corte,
+      media: "Média 30 dias: " + F.nota(R.periodos.d30.nota),
+      atendentes: R.atendentes.map((a) => ({ nome: a.nome, nota: F.nota(a.nota), faixa: nivel(a.nota),
+        linha: a.aguardando + " aguardando · " + a.vencidos + " fora do prazo", basePequena: a.base === "pequena" })),
+      foraDoPrazo: R.fila.filter((f) => f.vencido).map((f) => ({ lead: f.lead, resp: f.resp, espera: F.min(f.espera) })),
+      noPrazo: R.fila.filter((f) => !f.vencido).length + " no prazo",
+      campanhas: R.campanhas.map((c) => ({ id: c.id, nome: c.curto, leads: c.hoje.leads + " leads hoje",
+        visita: c.d30.visitasRealizadas ? F.brl(c.d30.gasto / c.d30.visitasRealizadas) : "—", visitaRotulo: "por visita (30 dias)" })),
+      campanhaFrase: R.vereditoCurto,
+      acoes: R.acoes.map((a) => ({ texto: a.curta, resp: a.respCurto || a.resp }))
+    },
+
+    /* SCORE de 0 a 1000 (no lugar da "nota de escola" 0–10): mesma conta dos 4 componentes, × 100.
+       Faixas: abaixo de 600 baixo, de 600 a 799 médio, 800 ou mais alto. */
+    score: (() => {
+      /* soma dos pontos já arredondados de cada componente, para a conta do <details> fechar exatamente; peso sem base é redistribuído */
+      const pontos = (comp) => {
+        const com = COMPS.filter(([k]) => comp[k][1]), p = com.reduce((t, [k]) => t + R.regua.pesos[k], 0);
+        return p ? com.reduce((t, [k]) => t + Math.round((1000 * R.regua.pesos[k] * comp[k][0]) / comp[k][1] / p), 0) : null;
+      };
+      const faixa = (v) => (v == null ? { chave: "sem", texto: "Sem base" } : v < 600 ? { chave: "ruim", texto: "Baixo" } : v < 800 ? { chave: "atencao", texto: "Médio" } : { chave: "bom", texto: "Alto" });
+      const v = pontos(h.comp), f = faixa(v);
+      return {
+        valor: v, texto: String(v), de: "de 1000", faixa: f,
+        titulo: "Score de hoje está " + f.texto.toLowerCase(),
+        media30: "Média 30 dias: " + pontos(R.periodos.d30.comp), media7: "Média 7 dias: " + pontos(R.periodos.d7.comp),
+        atendentes: R.atendentes.map((a) => { const s = pontos(a.comp); return { nome: a.nome, valor: s, texto: String(s), faixa: faixa(s),
+          linha: a.aguardando + " aguardando · " + a.vencidos + " fora do prazo", basePequena: a.base === "pequena" }; }),
+        /* quanto cada componente deu ao score (de 0 ao máximo do peso × 10) */
+        componentes: COMPS.map(([k, nome]) => { const [a, b] = h.comp[k]; return { nome, texto: a + " de " + b, pontos: b ? Math.round(R.regua.pesos[k] * 10 * a / b) : null, maximo: R.regua.pesos[k] * 10 }; }),
+        faixaDe: faixa
+      };
+    })(),
+
+    /* MEDIDOR em arco (estilo score de crédito): 5 segmentos do vermelho ao verde, preenchidos até o valor; o resto na cor da trilha.
+       Devolve um <svg> pronto; cor do número = currentColor e fonte herdada, então cada estilo controla pelo CSS do contêiner.
+       opções: valor, max (1000), tamanho em px (largura; 0 = 100% do contêiner), espessura, trilha, cores[5], numero (true), sub ("de 1000"),
+               tamNumero / tamSub (proporção do raio), pesoNumero, rotulo (aria) */
+    medidor(o = {}) {
+      const valor = o.valor ?? this.score.valor, max = o.max ?? 1000;
+      const cores = o.cores || ["#e5484d", "#f5a524", "#f2cc0c", "#9bcb3c", "#30a46c"];
+      const trilha = o.trilha || "rgba(127,127,127,.18)", esp = o.espessura ?? 18, r = 100, n = cores.length;
+      const varre = 220, gap = 6, ini = 90 + varre / 2, seg = (varre - gap * (n - 1)) / n;
+      const W = 2 * r + esp + 4, cx = W / 2, cy = r + esp / 2 + 2, H = cy + r * Math.sin((20 * Math.PI) / 180) + esp / 2 + 8;
+      const p = (g) => { const t = (g * Math.PI) / 180; return [(cx + r * Math.cos(t)).toFixed(2), (cy - r * Math.sin(t)).toFixed(2)]; };
+      const arco = (g1, g2, cor) => { const [x1, y1] = p(g1), [x2, y2] = p(g2); return `<path d="M${x1} ${y1}A${r} ${r} 0 ${g1 - g2 > 180 ? 1 : 0} 1 ${x2} ${y2}" stroke="${cor}" stroke-width="${esp}" stroke-linecap="round" fill="none"/>`; };
+      let s = "";
+      for (let i = 0; i < n; i++) {
+        const g1 = ini - i * (seg + gap), g2 = g1 - seg, cheio = Math.max(0, Math.min(1, (valor / max) * n - i));
+        s += arco(g1, g2, trilha);
+        if (cheio > 0.01) s += arco(g1, g1 - seg * cheio, cores[i]);
+      }
+      const num = o.numero === false ? "" :
+        `<text x="${cx}" y="${cy + r * 0.10}" text-anchor="middle" style="font-family:inherit;font-weight:${o.pesoNumero || 700};font-size:${r * (o.tamNumero || 0.62)}px;fill:currentColor;font-variant-numeric:tabular-nums;letter-spacing:-.02em">${F.esc(o.texto ?? String(valor))}</text>`
+        + (o.sub === "" ? "" : `<text x="${cx}" y="${cy + r * 0.41}" text-anchor="middle" style="font-family:inherit;font-weight:600;font-size:${r * (o.tamSub || 0.15)}px;fill:currentColor">${F.esc(o.sub ?? "de " + max)}</text>`);
+      const larg = o.tamanho ? `width="${o.tamanho}"` : `width="100%"`;
+      return `<svg class="medidor" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" ${larg} role="img" aria-label="${F.esc(o.rotulo || "Score " + valor + " de " + max)}" style="display:block;overflow:visible">${s}${num}</svg>`;
+    },
+
+    /* linha de pontos [x,y] de uma série com buracos (null), para SVG */
+    linha(valores, w, h, min = 0, max = 10, pad = 4) {
+      const n = valores.length, x = (i) => pad + (i * (w - 2 * pad)) / (n - 1), y = (v) => h - pad - ((v - min) * (h - 2 * pad)) / (max - min);
+      let d = "", novo = true;
+      valores.forEach((v, i) => { if (v == null) { novo = true; return; } d += (novo ? "M" : "L") + x(i).toFixed(1) + " " + y(v).toFixed(1); novo = false; });
+      const ult = valores.length - 1;
+      return { d, ultimo: valores[ult] == null ? null : [x(ult), y(valores[ult])], x, y };
+    },
+    pdf() { window.print(); },
+
+    /* LOGO da Unio: as quatro letras do arquivo oficial (web/public/marca/unio-insight-preto.svg, sem o "INSIGHT").
+       Preta por padrão; em fundo escuro, passe cor: "#fff" (preto sobre preto some). opções: altura (px), cor */
+    logo(o = {}) {
+      return `<svg class="logo-unio" viewBox="0 0 2132 495" role="img" aria-label="Unio" style="display:block;height:${o.altura || 20}px;width:auto;fill:${o.cor || "#000"};flex:none">`
+        + '<path d="M0,280.96V8.2h108.01v265.92c0,79.3,47.17,125.1,133.3,125.1s130.56-45.12,130.56-125.1V8.2h108.69v272.75c0,129.88-84.76,213.970-239.25,213.97S0,410.84,0,280.96Z"/>'
+        + '<path d="M1155.77,8.2v478.52h-129.2l-270.7-347.95v347.95h-109.37V8.2h135.35l265.24,341.12V8.2h108.69Z"/>'
+        + '<path d="M1328.2,8.2h108.69v478.52h-108.69V8.2Z"/>'
+        + '<path d="M1588.51,248.830c0-145.6,105.28-248.83,272.07-248.83s271.38,103.22,271.38,248.83-103.91,246.09-271.38,246.09-272.07-100.49-272.07-246.09ZM2020.54,248.83c0-88.18-60.84-153.81-160.64-153.81s-159.96,65.62-159.96,153.81,59.47,151.08,159.96,151.08,160.64-62.89,160.64-151.08Z"/>'
+        + "</svg>";
+    }
+  };
+})();
+</script>
+<script>
+/* Estilo 11: cópia fiel da linguagem do "Corbel Sales Dashboard" (21st.dev, MIT), com o conteúdo do relatório diário.
+   Mapeamento: cartões = fila e prazo; "Sales performance" = score do dia; "Revenue" = score por dia útil; "Visits by time" = espera por horário; "Total visits" = campanhas. */
+(function () {
+  const R = window.RELATORIO, V = window.V, F = V.F, esc = F.esc;
+  const raiz = document.getElementById("raiz");
+  const ic = {
+    info: '<svg class="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    fila: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    baixar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+    seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    cima: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    baixo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    casa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    mais: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+    sino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    lua: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>',
+    sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+  };
+
+  /* score de um conjunto de componentes (mesma conta do base.js: soma dos pontos arredondados) */
+  const COMPS = ["primeira", "continuidade", "retornos", "gestao"];
+  const pontos = (comp) => { const com = COMPS.filter((k) => comp[k][1]), p = com.reduce((t, k) => t + R.regua.pesos[k], 0);
+    return com.reduce((t, k) => t + Math.round((1000 * R.regua.pesos[k] * comp[k][0]) / comp[k][1] / p), 0); };
+  const PER = { hoje: R.periodos.hoje, d7: R.periodos.d7, d30: R.periodos.d30 };
+  let periodo = "hoje", pessoa = "Equipe", selecionado = null;
+
+  /* ---------- cartões ---------- */
+  const pilulas = (vals) => { const m = Math.max(...vals); return `<svg class="mini" width="58" height="46" viewBox="0 0 58 46" aria-hidden="true">${vals.map((v, i) => {
+    const x = 2 + i * 19, h = Math.max(6, (v / m) * 42); return `<rect x="${x}" y="2" width="14" height="42" rx="7" fill="currentColor" opacity=".16"/><rect x="${x}" y="${44 - h}" width="14" height="${h}" rx="7" fill="currentColor" opacity="${i === vals.length - 1 ? 1 : 0.55}"/>`; }).join("")}</svg>`; };
+  const linhaMini = (vals) => { const w = 76, h = 40, m = Math.max(...vals); const pts = vals.map((v, i) => [2 + (i * (w - 6)) / (vals.length - 1), h - 4 - (v / m) * (h - 10)]);
+    const [ux, uy] = pts[pts.length - 1];
+    return `<svg class="mini" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${ux}" cy="${uy}" r="4" fill="var(--k2)" stroke="currentColor" stroke-width="2"/></svg>`; };
+  const anel = (f, txt) => { const r = 16, c = 2 * Math.PI * r; return `<svg class="mini" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" style="font:700 10.5px Urbanist,sans-serif;fill:currentColor">${txt}</text></svg>`; };
+  const barrinhas = (vals) => { const m = Math.max(...vals); return `<svg class="mini" width="70" height="40" viewBox="0 0 70 40" aria-hidden="true">${vals.map((v, i) => {
+    const h = Math.max(4, (v / m) * 36); return `<rect x="${i * 6}" y="${38 - h}" width="4" height="${h}" rx="2" fill="currentColor" opacity="${i === vals.length - 1 ? 1 : 0.35}"/>`; }).join("")}</svg>`; };
+  const selo = (tipo, txt) => `<span class="selo ${tipo}">${tipo === "alto" ? ic.cima : ic.baixo}${esc(txt)}</span>`;
+
+  function cartoes() {
+    const p = PER[periodo], e = R.emAberto, prim = p.comp.primeira, fr = prim[0] / prim[1];
+    const leadsSerie = R.serie.leads09.map((v, i) => v + R.serie.leads16[i]).slice(-11);
+    return `
+    <article class="kpi"><h3>Aguardando agora <span title="Clientes esperando resposta da equipe no fechamento.">${ic.info}</span></h3>
+      <div class="meio"><div><div class="v num">${e.aguardandoEquipe}</div><div class="sub">${selo("baixo", e.vencidos + " fora do prazo")}</div></div>${pilulas(R.aguardandoPorHora.slice(-3))}</div>
+      <div class="rodape"><a href="#fila">Ver a fila</a></div></article>
+    <article class="kpi"><h3>Maior espera <span title="Maior tempo de espera de expediente entre os clientes sem resposta.">${ic.info}</span></h3>
+      <div class="meio"><div><div class="v num">${F.min(e.maiorEspera)}</div><div class="sub">lead ${esc(R.fila[0].lead)}</div></div>${linhaMini(R.aguardandoPorHora)}</div>
+      <div class="rodape"><a href="#fila">Ver o lead</a></div></article>
+    <article class="kpi"><h3>Primeira resposta <span title="Novos clientes respondidos por uma pessoa em até ${R.regua.primeiraResposta} min.">${ic.info}</span></h3>
+      <div class="meio"><div><div class="v num">${prim[0]}/${prim[1]}</div><div class="sub">até ${R.regua.primeiraResposta} min</div></div>${anel(fr, Math.round(fr * 100) + "%")}</div>
+      <div class="rodape"><a href="#score">Ver o score</a></div></article>
+    <article class="kpi"><h3>Leads ${periodo === "hoje" ? "hoje" : "em " + p.rotulo} <span title="Leads novos das campanhas e o valor investido.">${ic.info}</span></h3>
+      <div class="meio"><div><div class="v num">${p.leads}</div><div class="sub">${esc(F.brl(p.gasto))} investidos</div></div>${barrinhas(leadsSerie)}</div>
+      <div class="rodape"><a href="#campanhas">Ver campanhas</a></div></article>`;
+  }
+
+  /* ---------- medidor da referência (marcas + arco + ponteiro), arco do vermelho ao verde ---------- */
+  function medidor(valor) {
+    const f = valor / 1000, cx = 120, cy = 125;
+    let marcas = "";
+    for (let i = 0; i <= 30; i++) {
+      const g = Math.PI - (i * Math.PI) / 30, maior = i % 5 === 0, r1 = 104, r2 = maior ? 113 : 109;
+      marcas += `<line x1="${(cx + r1 * Math.cos(g)).toFixed(2)}" y1="${(cy - r1 * Math.sin(g)).toFixed(2)}" x2="${(cx + r2 * Math.cos(g)).toFixed(2)}" y2="${(cy - r2 * Math.sin(g)).toFixed(2)}" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="${i / 30 <= f ? 0.85 : 0.25}"/>`;
+    }
+    const t = Math.PI - f * Math.PI, kx = (cx + 90 * Math.cos(t)).toFixed(2), ky = (cy - 90 * Math.sin(t)).toFixed(2);
+    return `<svg viewBox="0 0 240 136" role="img" aria-label="Score ${valor} de 1000">
+      <defs><linearGradient id="gs" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e5484d"/><stop offset=".35" stop-color="#f5a524"/><stop offset=".55" stop-color="#f2cc0c"/><stop offset=".78" stop-color="#9bcb3c"/><stop offset="1" stop-color="#30a46c"/></linearGradient></defs>
+      ${marcas}
+      <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="16" stroke-linecap="round"/>
+      <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="url(#gs)" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(3)} 1"/>
+      <circle cx="${kx}" cy="${ky}" r="10" fill="var(--k1)" stroke="currentColor" stroke-width="3"/><circle cx="${kx}" cy="${ky}" r="4" fill="currentColor"/></svg>`;
+  }
+  function blocoScore() {
+    const v = periodo === "hoje" ? V.score.valor : pontos(PER[periodo].comp), faixa = V.score.faixaDe(v);
+    const ref = pontos(R.periodos.d30.comp), dif = v - ref;
+    const titulos = { ruim: "Abaixo do esperado", atencao: "Perto do esperado", bom: "Acima do esperado" };
+    const frase = periodo === "hoje" ? "A primeira resposta derrubou o score." : "Média dos dias úteis do período.";
+    return `<header><h2>Score de atendimento <span title="De 0 a 1000: primeira resposta, continuidade, retornos e casos em aberto.">${ic.info}</span></h2><span class="aux">${esc(faixa.texto)}</span></header>
+      <div class="score">
+        <div class="medidor">${medidor(v)}<div class="centro"><span class="n num">${v}${periodo === "hoje" ? selo(dif >= 0 ? "alto" : "baixo", String(Math.abs(dif))) : ""}</span><span class="de">de 1000 pontos</span></div></div>
+        <div class="texto"><h3>${titulos[faixa.chave] || ""}</h3><p>${esc(frase)}</p>
+          <a class="link" href="#hoje">O que fazer hoje ${ic.seta}</a></div>
+      </div>`;
+  }
+
+  /* ---------- score por dia útil (barras hachuradas) ---------- */
+  const SERIES = { Equipe: R.serie.notaEquipe, "Atendente A": R.serie.notaAtendA, "Atendente B": R.serie.notaAtendB };
+  const HOJE = { Equipe: V.score.valor, "Atendente A": V.score.atendentes[0].valor, "Atendente B": V.score.atendentes[1].valor };
+  function dadosBarras() {
+    const s = SERIES[pessoa], dias = R.serie.dias, uteis = [];
+    s.forEach((v, i) => { if (v != null) uteis.push({ dia: dias[i], valor: i === s.length - 1 ? HOJE[pessoa] : Math.round(v * 100) }); });
+    const media = Math.round(uteis.reduce((t, u) => t + u.valor, 0) / uteis.length);
+    return { barras: uteis.slice(-12), media };
+  }
+  function blocoBarras() {
+    const { barras, media } = dadosBarras(), n = barras.length, sel = selecionado == null ? n - 1 : selecionado;
+    const eixos = [0, 250, 500, 750, 1000].map((v) => `<div class="eixo" style="bottom:calc(24px + (100% - 24px) * ${v / 1000})"><span class="num">${v}</span></div>`).join("");
+    const cols = barras.map((b, i) => `<div class="col${i === sel ? " sel" : ""}"><button type="button" data-i="${i}" style="height:${Math.max(6, (b.valor / 1000) * 100)}%" aria-label="${esc(b.dia)}: score ${b.valor}"></button><span class="rot num">${i === n - 1 ? "Hoje" : esc(b.dia.slice(0, 2))}</span></div>`).join("");
+    const b = barras[sel], at = R.atendentes;
+    const linhas = pessoa === "Equipe" && sel === n - 1
+      ? `<div><span>Atendente A</span><span class="num">${V.score.atendentes[0].valor}</span></div><div><span>Atendente B</span><span class="num">${V.score.atendentes[1].valor}</span></div>`
+      : `<div><span>Média</span><span class="num">${media}</span></div>`;
+    return `<header><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>Score por dia <span title="Score de atendimento de cada dia útil. Fins de semana não contam.">${ic.info}</span></h2><span class="aux">últimos 12 dias úteis</span></div>
+        <div class="alterna" role="group" aria-label="Quem">${Object.keys(SERIES).map((k) => `<button type="button" data-p="${k}" aria-pressed="${k === pessoa}">${k}</button>`).join("")}</div></header>
+      <div class="grafico" id="graf">${eixos}<div class="media" style="bottom:calc(24px + (100% - 24px) * ${media / 1000})"><b class="num">média ${media}</b></div>
+        <div class="colunas">${cols}</div>
+        <div class="balao" id="balao"><b>${sel === n - 1 ? "Hoje, " + esc(R.diaCurto) : esc(b.dia)}</b><div><span>Score</span><span class="num">${b.valor}</span></div>${linhas}</div></div>`;
+  }
+  function posicionaBalao() {
+    const g = document.getElementById("graf"), bl = document.getElementById("balao"); if (!g || !bl) return;
+    const bt = g.querySelector(".col.sel button"), rg = g.getBoundingClientRect(), rb = bt.getBoundingClientRect();
+    let x = rb.left + rb.width / 2 - rg.left; const meia = bl.offsetWidth / 2;
+    x = Math.max(meia, Math.min(rg.width - meia, x));
+    bl.style.left = x + "px"; bl.style.top = Math.max(bl.offsetHeight + 4, rb.top - rg.top - 10) + "px";
+  }
+
+  /* ---------- espera por horário (mapa de calor) ---------- */
+  function blocoCalor() {
+    const E = R.esperaSemana, cor = (v) => (v <= 0 ? "--heat-0" : v <= 1 ? "--heat-1" : v <= 2 ? "--heat-2" : v <= 4 ? "--heat-3" : "--heat-4");
+    const leg = ["--heat-0", "--heat-1", "--heat-2", "--heat-3", "--heat-4"].map((c) => `<i style="background:var(${c})"></i>`).join("");
+    return `<header><h2>Espera por horário <span title="Média de clientes aguardando a equipe, nas últimas 4 semanas.">${ic.info}</span></h2><span class="leg">0 ${leg} 5+</span></header>
+      <div class="calor" role="table" aria-label="Clientes aguardando por dia e horário"><span></span>${E.dias.map((d) => `<span class="d" role="columnheader">${d}</span>`).join("")}
+      ${E.faixas.map((f, r) => `<span class="f" role="rowheader">${f}</span>${E.valores[r].map((v, c) => `<span class="c" role="cell" style="background:var(${cor(v)})" title="${E.dias[c]}, ${f}: ${v} aguardando"></span>`).join("")}`).join("")}</div>
+      <p class="frase">O almoço (12h–14h) concentra a espera.</p>`;
+  }
+
+  /* ---------- campanhas (rosca) ---------- */
+  function blocoCampanhas() {
+    const c = R.campanhas, total = c.reduce((t, x) => t + x.d30.leads, 0), f0 = c[0].d30.leads / total;
+    const r = 40, circ = 2 * Math.PI * r, gap = 6, a = circ * f0 - gap, b = circ * (1 - f0) - gap;
+    const cores = ["var(--pill)", "var(--heat-2)"];
+    return `<header><h2>Campanhas <span title="Leads de 30 dias por campanha e custo por visita realizada.">${ic.info}</span></h2><span class="aux">30 dias</span></header>
+      <div class="total"><div><div class="v num">${total}</div><div class="sub">leads em 30 dias</div></div>
+        <div class="rosca"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${cores[0]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${a.toFixed(1)} ${circ.toFixed(1)}"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${cores[1]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${b.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(circ * f0)).toFixed(1)}"/></svg>
+          <div class="meio"><b class="num">${Math.round(f0 * 100)}%</b><span>Campanha ${esc(c[0].id)}</span></div></div></div>
+      <ul class="lista">${c.map((x, i) => `<li><span class="q"><i style="background:${cores[i]}"></i>${esc(x.curto)}</span><span class="r num">${x.d30.leads}<small>· ${esc(V.curto.campanhas[i].visita)}/visita</small></span></li>`).join("")}</ul>
+      <p class="frase">${esc(V.curto.campanhaFrase)}</p>`;
+  }
+
+  /* ---------- fila e o que fazer ---------- */
+  function blocoFila() {
+    return `<header><h2>Fora do prazo <span title="Clientes que passaram do prazo de resposta.">${ic.info}</span></h2><span class="aux">${esc(V.curto.noPrazo)}</span></header>
+      <ul class="lista">${V.curto.foraDoPrazo.map((f) => `<li><span class="q"><i style="background:var(--down)"></i>Lead ${esc(f.lead)}<span class="ok">· ${esc(f.resp)}</span></span><span class="r num">${esc(f.espera)}</span></li>`).join("")}</ul>
+      <p class="frase">${esc(V.curto.noite)}.</p>`;
+  }
+  function blocoHoje() {
+    return `<header><h2>O que fazer hoje</h2><span class="aux">${V.curto.acoes.length} ações</span></header>
+      <div>${V.curto.acoes.map((a, i) => `<div class="acao"><span class="k">${i + 1}</span><span>${esc(a.texto)}</span><span class="p">${esc(a.resp)}</span></div>`).join("")}</div>
+      <details class="calc"><summary>Como o score é calculado</summary><table>${V.score.componentes.map((c) => `<tr><td>${esc(c.nome)} <span class="ok">· ${esc(c.texto)}</span></td><td class="num">${c.pontos} de ${c.maximo}</td></tr>`).join("")}
+        <tr><td><b>Score de hoje</b></td><td class="num">${V.score.valor} de 1000</td></tr></table><p>${esc(V.regra)}</p></details>`;
+  }
+
+  /* ---------- página ---------- */
+  function desenhar() {
+    const escuro = raiz.dataset.theme === "dark";
+    raiz.innerHTML = `
+    <div class="aviso">${esc(V.aviso)}</div>
+    <div class="wrap">
+      <div class="top"><div class="marca">${V.logo({ altura: 18, cor: escuro ? "#f1f1ee" : "#000" })}<span style="font-weight:500;opacity:.7">Comercial</span></div><span class="avatar" title="Diretoria">DR</span></div>
+      <div class="titulo"><h1>Atendimento</h1><span class="vivo"><i></i><span class="num">${R.emAberto.aguardandoEquipe}</span> aguardando</span></div>
+      <div class="barra">
+        <div class="abas" role="tablist" aria-label="Período">${[["hoje", "Hoje"], ["d7", "7 dias"], ["d30", "30 dias"]].map(([k, t]) => `<button type="button" role="tab" data-per="${k}" aria-selected="${k === periodo}">${t}</button>`).join("")}</div>
+        <span class="data">${ic.cal}${esc(R.diaTexto)}, até ${esc(R.corte)}</span>
+        <div class="acoes-topo"><a class="bt claro" href="#fila">${ic.fila}Ver fila</a><button class="bt escuro" type="button" id="pdf">${ic.baixar}PDF</button></div>
+      </div>
+      <section class="kpis" aria-label="Números do dia">${cartoes()}</section>
+      <div class="grade l1" style="margin-bottom:10px">
+        <section class="bloco preto" id="score" aria-label="Score de atendimento">${blocoScore()}</section>
+        <section class="bloco" aria-label="Score por dia">${blocoBarras()}</section>
+      </div>
+      <div class="grade l2" style="margin-bottom:10px">
+        <section class="bloco" aria-label="Espera por horário">${blocoCalor()}</section>
+        <section class="bloco" id="campanhas" aria-label="Campanhas">${blocoCampanhas()}</section>
+      </div>
+      <div class="grade l3">
+        <section class="bloco" id="fila" aria-label="Fora do prazo">${blocoFila()}</section>
+        <section class="bloco" id="hoje" aria-label="O que fazer hoje">${blocoHoje()}</section>
+      </div>
+      <div class="rodape-pag"><span>Enviado ${esc(R.enviadoEm)}</span><a href="painel.html?e=11">Painel completo</a></div>
+    </div>
+    <nav class="doca" aria-label="Navegação">
+      <a href="#score" class="atual" aria-label="Painel">${ic.casa}</a>
+      <a href="#fila" aria-label="Fila, ${R.emAberto.aguardandoEquipe} aguardando">${ic.fila}<span class="cont">${R.emAberto.aguardandoEquipe}</span></a>
+      <a href="painel.html?e=11" aria-label="Painel completo">${ic.mais}</a>
+      <span class="sep"></span>
+      <a href="#hoje" aria-label="O que fazer hoje">${ic.sino}<span class="ponto"></span></a>
+      <button type="button" id="tema" aria-label="${escuro ? "Tema claro" : "Tema escuro"}">${escuro ? ic.sol : ic.lua}</button>
+    </nav>`;
+    raiz.querySelectorAll("[data-per]").forEach((b) => (b.onclick = () => { periodo = b.dataset.per; desenhar(); }));
+    raiz.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { pessoa = b.dataset.p; selecionado = null; desenhar(); }));
+    raiz.querySelectorAll(".col button").forEach((b) => (b.onclick = () => { selecionado = +b.dataset.i; desenhar(); }));
+    document.getElementById("tema").onclick = () => { raiz.dataset.theme = escuro ? "light" : "dark"; desenhar(); };
+    document.getElementById("pdf").onclick = () => V.pdf();
+    document.documentElement.style.background = document.body.style.background = getComputedStyle(raiz).getPropertyValue("--bg");
+    requestAnimationFrame(posicionaBalao);
+  }
+  addEventListener("resize", posicionaBalao);
+  if (document.fonts) document.fonts.ready.then(posicionaBalao);
+  desenhar();
+})();
+</script>
+<script>{
+const alvo = (h) => { let m = h.match(/painel\.html\?e=(\d\d)/); if (m) return "painel-" + m[1];
+  m = h.match(/estilo-(\d\d)[\w-]*\.html/); if (m) return "resumo-" + m[1]; return null; };
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest && ev.target.closest("a[href]"); if (!a) return;
+  const h = a.getAttribute("href"); if (!h || h[0] === "#" || /^https?:/.test(h)) return;
+  const r = alvo(h); if (!r) return;
+  ev.preventDefault();
+  if (window.parent !== window) parent.postMessage({ tela: r }, "*");
+  else location.href = r.replace("resumo-", "estilo-") + ".html";
+}, true);
+}</script></body></html>
