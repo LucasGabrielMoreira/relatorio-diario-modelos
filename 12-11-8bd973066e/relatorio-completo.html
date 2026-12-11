@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f4f4f3">
+<title>Unio · Relatório completo · 12/11/2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<script>
+  /* entrada em sequência só com JavaScript e sem "reduzir movimento"; sem isso tudo aparece pronto */
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("anim");
+</script>
+<style>
+/* Relatório completo · dados REAIS de qui, 12/11/2026 (Painel do Gestor, lido em 11/12/2026).
+   Segunda tela: quem chega aqui já viu o resumo do dia (modelo-07-2026-11-12.html). Aqui fica o detalhe,
+   sem repetir o veredito: lead a lead, a espera de cada cliente, a conta do score, campanhas e ações.
+   Clientes só pelo número do lead no CV. Regras em DESIGN-relatorio-diario.md. */
+:root{
+  --bg:#f4f4f3;--sf:#fff;--ln:#e8e8e6;--ln2:#d9d9d6;--tx:#18181b;--tx2:#3f3f3c;--mu:#6b6b67;--pista:#f0f0ee;
+  --teal:#2b7b81;--teal-2:#9cc8cb;--teal-bg:#e6f1f2;--teal-tx:#0f3f44;
+  --ok:#38a169;--ok-tx:#1f7a4c;--ok-bg:#ebf7f0;
+  --at:#f2a33a;--at-tx:#955700;--at-bg:#fff4e5;
+  --er:#d93a3a;--er-tx:#b42318;--er-bg:#fdeeed;
+  --sombra:0 1px 2px rgba(20,20,20,.04),0 0 0 1px rgba(20,20,20,.02);
+  --sai:cubic-bezier(.2,.7,.2,1)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.5 Poppins,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+
+.barra{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;max-width:1080px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mu);white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln2);background:var(--sf);color:var(--tx);font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background-color .12s ease-out}
+.bt:hover{background:#f2f2f0}
+.bt svg{width:16px;height:16px;flex:none}
+
+.pag{max-width:1080px;margin:0 auto;padding:4px 16px 40px}
+.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;box-shadow:var(--sombra);min-width:0}
+.c h2{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3;text-wrap:balance}
+.c .sub{font-size:13px;color:var(--mu);margin-top:3px}
+.nota{font-size:13px;color:var(--mu);margin-top:14px;line-height:1.45}
+
+/* topo: título da tela + a linha de contexto (o veredito fica no resumo) */
+.volta{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin-bottom:6px;font-size:14px;font-weight:500;color:var(--teal);text-decoration:none}
+.volta svg{width:16px;height:16px}
+.volta:hover{text-decoration:underline}
+.topo .dia{font-size:13px;font-weight:500;color:var(--teal)}
+.topo h1{font-size:27px;font-weight:600;letter-spacing:-.03em;line-height:1.13;margin-top:4px}
+.topo .le{font-size:14px;color:var(--mu);margin-top:6px}
+.faixa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--ln);padding-top:14px}
+.faixa div+div{border-left:1px solid var(--ln);padding-left:12px}
+.faixa b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.faixa span{display:block;font-size:12.5px;color:var(--mu);margin-top:3px;line-height:1.3}
+.faixa .ok b{color:var(--ok-tx)}.faixa .er b{color:var(--er-tx)}
+
+/* 1. lead a lead */
+.leads{margin-top:14px}
+.lg{font-size:13px;font-weight:500;color:var(--tx2);padding:12px 0 6px}
+.lg span{font-weight:400;color:var(--mu)}
+.lg span::before{content:" · "}
+.lead{display:grid;grid-template-columns:4px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;padding:10px 0;border-top:1px solid var(--ln);align-items:center}
+.lead .cor{grid-row:1/3;align-self:stretch;border-radius:2px}
+.lead .id{font-size:15px;font-weight:600}
+.lead .id small{font-size:13px;font-weight:400;color:var(--mu);margin-left:6px}
+.lead .st{font-size:13px;font-weight:500;white-space:nowrap;text-align:right}
+.lead .det{grid-column:2/4;font-size:13px;color:var(--mu)}
+.lead .det b{font-weight:500;color:var(--tx2)}
+.lead.ok .cor{background:var(--ok)}.lead.ok .st{color:var(--ok-tx)}
+.lead.at .cor{background:var(--at)}.lead.at .st{color:var(--at-tx)}
+.lead.er .cor{background:var(--er)}.lead.er .st{color:var(--er-tx)}
+
+/* 2. quem ficou esperando: uma faixa por cliente, 08h–18h */
+.tl{display:grid;gap:7px;margin-top:16px}
+.tl-l{display:grid;grid-template-columns:50px minmax(0,1fr) 48px;align-items:center;gap:8px}
+.tl-l b{font-size:14px;font-weight:600}
+.tl-l .v{font-size:13px;font-weight:600;text-align:right;color:var(--er-tx);white-space:nowrap}
+.pista{position:relative;height:16px;background:var(--pista);border-radius:4px;overflow:hidden}
+.pista s{position:absolute;top:0;bottom:0;border-left:1px dashed #dcdcd8}
+.pista .tinta{position:absolute;inset:0}
+.pista i{position:absolute;top:0;bottom:0}
+.pista .np{background:var(--at)}.pista .fp{background:var(--er)}.pista .cv{background:var(--teal-2)}
+.pista .hu{width:2px;margin-left:-1px;background:var(--tx)}
+.pista .au{top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #6f6f6b}
+.eixo{display:grid;grid-template-columns:50px minmax(0,1fr) 48px;gap:8px;margin-top:4px}
+.eixo div{position:relative;height:16px;font-size:12px;color:var(--mu)}
+.eixo div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.eixo div span:first-child{transform:none}.eixo div span:last-child{transform:translateX(-100%)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--mu)}
+.leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.leg i{width:10px;height:10px;border-radius:3px;flex:none}
+
+/* 3. a conta do score */
+.calc{display:grid;gap:14px;margin-top:16px}
+.calc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.calc .n{font-size:14px;font-weight:500}
+.calc .n small{font-weight:400;color:var(--mu);font-size:13px;margin-left:4px}
+.calc .p{font-size:14px;font-weight:600;white-space:nowrap}
+.calc .p small{font-weight:400;color:var(--mu)}
+.calc .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--pista);overflow:hidden}
+.calc .bar i{display:block;height:100%;background:var(--teal);border-radius:4px;transform-origin:left center}
+.calc .tot{border-top:1px solid var(--ln);padding-top:12px}
+.calc .tot .n,.calc .tot .p{font-size:16px;font-weight:600}
+.calc li.fora .n,.calc li.fora .p{color:var(--mu);font-weight:400}
+
+/* 4. campanhas: um bloco por origem, 4 números lado a lado (tabela de 5 colunas não cabe no celular) */
+.orig{display:grid;gap:10px;margin-top:14px}
+.orig>div{border:1px solid var(--ln);border-radius:10px;padding:12px 14px}
+.orig p{font-size:14px;font-weight:600}
+.orig dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.orig dt{font-size:12px;color:var(--mu);line-height:1.25;order:2}
+.orig dl>div{display:flex;flex-direction:column;gap:2px}
+.orig dd{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.1;order:1}
+.orig dd.mu{color:var(--mu)}
+.orig .er{color:var(--er-tx)}.orig .ok{color:var(--ok-tx)}
+
+/* 5. ações */
+.acoes{margin-top:8px;counter-reset:a}
+.acoes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.acoes li:last-child{border-bottom:0}
+.acoes li::before{counter-increment:a;content:counter(a);grid-row:span 2;width:28px;height:28px;border-radius:8px;background:var(--teal-bg);color:var(--teal-tx);display:grid;place-items:center;font-size:13px;font-weight:600}
+.acoes p{font-size:15px;font-weight:500;line-height:1.35}
+.acoes span{font-size:13px;color:var(--mu)}
+
+/* 6. um mês depois */
+.depois{margin-top:8px}
+.depois li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--ln)}
+.depois li:last-child{border-bottom:0}
+.depois b{font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.depois b.er{color:var(--er-tx)}.depois b.ok{color:var(--ok-tx)}
+.depois p{font-size:14px;color:var(--tx2);line-height:1.4}
+
+/* recolhidos */
+details.c{padding:0}
+details.c summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer;list-style:none;font-size:15px;font-weight:600}
+details.c summary::-webkit-details-marker{display:none}
+details.c summary::after{content:"";width:8px;height:8px;border-right:1.8px solid var(--mu);border-bottom:1.8px solid var(--mu);transform:rotate(45deg) translateY(-2px);transition:transform .15s ease-out;flex:none}
+details.c[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.c .corpo{padding:0 18px 18px}
+.zap{background:#f7f7f5;border:1px solid var(--ln);border-radius:10px;padding:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.medido li{font-size:14px;color:var(--tx2);line-height:1.45;padding:8px 0;border-bottom:1px solid var(--ln)}
+.medido li:last-child{border-bottom:0}
+.medido b{color:var(--tx);font-weight:600}
+
+.rodape{font-size:13px;color:var(--mu);margin-top:20px;text-align:center;text-wrap:balance}
+
+@media (max-width:379px){.marca span{display:none}}
+@media (max-width:599px){.eixo .op{display:none}}
+@media (min-width:700px){
+  /* lead a lead vira tabela: lead · origem · chegou · 1ª resposta · situação */
+  .lead{grid-template-columns:4px 70px 110px 64px minmax(0,1fr) 130px;row-gap:0}
+  .lead .cor{grid-row:auto;height:22px;align-self:center}
+  .lead .id small{display:none}
+  .lead .det{display:contents}
+  .lead .det>span{font-size:14px;color:var(--tx2)}
+  .lead .det .ch b,.lead .det .rs b{font-weight:400}
+  .lead .st{grid-column:6;grid-row:1}
+}
+.lg-cab{display:none;grid-template-columns:4px 70px 110px 64px minmax(0,1fr) 130px;column-gap:12px;font-size:12.5px;color:var(--mu);font-weight:500;padding-top:6px}
+.lg-cab span:last-child{text-align:right}
+.lead .det .og{display:none}
+@media (min-width:700px){.lead .det .og{display:block}.lead .det .sep,.lead .rot{display:none}.lg-cab{display:grid}}
+@media (min-width:960px){
+  .pag{padding:4px 28px 48px}.barra{padding:0 28px}
+  .grade{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+  .s12{grid-column:span 12}.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}
+  .c{padding:24px}
+  .topo{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:end;gap:32px}
+  .topo h1{font-size:34px}
+  .faixa{margin-top:0;border-top:0;padding-top:0}
+  details.c summary{padding:18px 24px} details.c .corpo{padding:0 24px 24px}
+}
+
+/* ---------- entrada em sequência ---------- */
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes aparece{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes revela{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes cresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.anim [data-seq]{opacity:0}
+.anim [data-seq].ver{animation:sobe .55s var(--sai) both;animation-delay:var(--d,0ms)}
+.anim [data-seq] .lead{opacity:0}
+.anim .ver .lead{animation:aparece .4s var(--sai) both;animation-delay:calc(var(--d,0ms) + 200ms + var(--k) * 70ms)}
+.anim .pista .tinta{clip-path:inset(0 100% 0 0)}
+.anim .ver .pista .tinta{animation:revela .9s cubic-bezier(.45,0,.25,1) both;animation-delay:calc(var(--d,0ms) + 250ms + var(--k) * 110ms)}
+.anim .calc .bar i{transform:scaleX(0)}
+.anim .ver .calc .bar i{animation:cresce .7s var(--sai) both;animation-delay:calc(var(--d,0ms) + 300ms + var(--k) * 150ms)}
+@media print{
+  .barra .bt,.copiar,.volta{display:none}html,body{background:#fff}.c{box-shadow:none;break-inside:avoid}
+  [data-seq],.lead,.pista .tinta,.calc .bar i{opacity:1!important;transform:none!important;clip-path:none!important;animation:none!important}
+}
+</style></head>
+<body>
+<header class="barra">
+  <div class="marca" id="logo"></div>
+  <button class="bt" type="button" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Salvar PDF</button>
+</header>
+
+<main class="pag">
+<a class="volta" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao resumo do dia</a>
+<div class="grade">
+
+  <!-- topo: o nome da tela e uma linha de contexto; o veredito está no resumo -->
+  <section class="c topo s12" data-seq aria-label="Relatório completo">
+    <div>
+      <p class="dia">Quinta-feira, 12 de novembro · até 18h30</p>
+      <h1>Relatório completo</h1>
+      <p class="le">Atendimento de cada lead, a espera de cada cliente e a conta do score.</p>
+    </div>
+    <div class="faixa">
+      <div><b>8</b><span>leads no dia</span></div>
+      <div class="ok"><b>3</b><span>no prazo</span></div>
+      <div class="er"><b>415</b><span>score · parcial</span></div>
+    </div>
+  </section>
+
+  <!-- 1. lead a lead -->
+  <section class="c s12" data-seq aria-label="Lead a lead">
+    <h2>Lead a lead</h2>
+    <p class="sub">Os 8 leads do WhatsApp, na ordem em que chegaram</p>
+    <div class="lg-cab" aria-hidden="true"><span></span><span>Lead</span><span>Origem</span><span>Chegou</span><span>1ª resposta de uma pessoa</span><span>Situação</span></div>
+    <div class="leads" id="leads"></div>
+    <p class="nota">No prazo: uma pessoa respondeu em até 30 min de expediente; à noite, o prazo começa às 08h. A IA e a mensagem automática não contam.</p>
+  </section>
+
+  <!-- 2. quem ficou esperando -->
+  <section class="c s7" data-seq aria-label="Quem ficou esperando">
+    <h2>Quem ficou esperando</h2>
+    <p class="sub">Cada linha é um cliente, das 08h às 18h · à direita, o tempo de espera</p>
+    <div class="tl" id="tl"></div>
+    <div class="leg"><span><i style="background:var(--at)"></i>esperando, no prazo</span><span><i style="background:var(--er)"></i>fora do prazo</span><span><i style="background:var(--teal-2)"></i>em conversa</span><span><i style="background:var(--tx);width:3px"></i>atendente</span><span><i style="background:#fff;box-shadow:0 0 0 2px #6f6f6b;border-radius:50%;width:8px;height:8px"></i>automática</span></div>
+    <p class="nota">13679, 13681 e 13682 vinham de 11/11 e já estavam fora do prazo às 08h.</p>
+  </section>
+
+  <!-- 3. a conta do score -->
+  <section class="c s5" data-seq aria-label="Como chegamos em 415">
+    <h2>Como chegamos em 415</h2>
+    <p class="sub">Pontos de cada parte, de 1000</p>
+    <ul class="calc" id="calc"></ul>
+    <p class="nota">Sem retorno prometido no dia, o peso dele foi para as outras partes.</p>
+  </section>
+
+  <!-- 4. campanhas -->
+  <section class="c s6" data-seq aria-label="Campanhas">
+    <h2>Campanhas</h2>
+    <p class="sub">Leads do dia por origem</p>
+    <div class="orig">
+      <div><p>Campanha 18</p><dl><div><dt>leads</dt><dd>7</dd></div><div><dt>no prazo</dt><dd class="er">2</dd></div><div><dt>sem resposta</dt><dd class="er">4</dd></div><div><dt>gasto: sem dado</dt><dd class="mu">—</dd></div></dl></div>
+      <div><p>Sem anúncio</p><dl><div><dt>leads</dt><dd>1</dd></div><div><dt>no prazo</dt><dd class="ok">1</dd></div><div><dt>sem resposta</dt><dd>0</dd></div><div><dt>gasto</dt><dd class="mu">—</dd></div></dl></div>
+    </div>
+    <p class="nota">Gasto (Meta Ads) e qualificação: sem dado neste teste.</p>
+  </section>
+
+  <!-- 5. ações -->
+  <section class="c s6" data-seq aria-label="Ações para sexta">
+    <h2>Ações para sexta, 13/11</h2>
+    <ol class="acoes">
+      <li><p>Zerar a fila até 9h, começando pelo 9229</p><span>Atendimento · lead quente, com visita em vista</span></li>
+      <li><p>Separar no Gestor a mensagem automática da resposta</p><span>Sistemas · hoje as duas aparecem como "pelo celular"</span></li>
+      <li><p>IA responder na hora o lead da noite</p><span>Sistemas · 2 leads da noite só tiveram resposta 4 dias depois</span></li>
+    </ol>
+  </section>
+
+  <!-- 6. um mês depois -->
+  <section class="c s6" data-seq aria-label="Um mês depois">
+    <h2>Um mês depois</h2>
+    <p class="sub">Situação vista no Gestor em 11/12</p>
+    <ul class="depois">
+      <li><b class="er">28 dias</b><p>O 9229, lead quente com visita em vista, ainda espera resposta.</p></li>
+      <li><b class="er">4 de 8</b><p>Leads do dia nunca tiveram resposta de uma pessoa.</p></li>
+      <li><b class="ok">1</b><p>Lead de 11/11 (13680) chegou a Convertido.</p></li>
+    </ul>
+  </section>
+
+  <!-- recolhidos -->
+  <div class="s6" data-seq style="display:grid;gap:inherit;align-content:start">
+    <details class="c"><summary>Resumo enviado no WhatsApp</summary>
+      <div class="corpo"><div class="zap" id="zap"></div><button class="bt copiar" type="button" id="copiar" style="margin-top:10px">Copiar o resumo</button></div>
+    </details>
+    <details class="c"><summary>Como foi medido</summary>
+      <div class="corpo"><ul class="medido">
+        <li><b>Fonte:</b> 13 conversas do Painel do Gestor, lidas pela tela. Só horário e quem enviou.</li>
+        <li><b>Prazo:</b> 30 min para a 1ª resposta de uma pessoa; 60 min nas seguintes. Só no expediente, 08h às 18h (referência).</li>
+        <li><b>Não contam:</b> a IA e a mensagem automática do celular (mesmo texto em todos, repetida 24 h depois).</li>
+        <li><b>Parcial:</b> sem gasto (Meta Ads), sem régua de qualificação e sem conversas de clientes antigos.</li>
+      </ul></div>
+    </details>
+  </div>
+
+</div>
+<p class="rodape">Unio · relatório completo de 12/11/2026 · dados conferidos em 11/12/2026</p>
+</main>
+
+<script>
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const m = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+  const INI = 480, FIM = 1080; /* expediente de referência, 08h às 18h */
+
+  /* ---------- dados (conferidos no Gestor) ---------- */
+  const LEADS = [
+    { cv: "13683", og: "Campanha 18", h: "12h57", r: "nenhuma, só a automática", st: "er", s: "Sem resposta" },
+    { cv: "13684", og: "Campanha 18", h: "13h35", r: "nenhuma, só a automática", st: "er", s: "Sem resposta" },
+    { cv: "9229", og: "Sem anúncio", h: "15h08", r: "15h22", st: "ok", s: "No prazo · 14 min" },
+    { cv: "13685", og: "Campanha 18", h: "17h22", r: "sex 07h39", st: "at", s: "Fora · 38 min" },
+    { cv: "13686", og: "Campanha 18", h: "18h51", r: "nenhuma, só a IA em 16/11", st: "er", s: "Sem resposta", noite: 1 },
+    { cv: "13687", og: "Campanha 18", h: "20h07", r: "nenhuma, só a IA em 16/11", st: "er", s: "Sem resposta", noite: 1 },
+    { cv: "13688", og: "Campanha 18", h: "20h39", r: "sex 07h43", st: "ok", s: "No prazo", noite: 1 },
+    { cv: "13689", og: "Campanha 18", h: "20h56", r: "sex 07h45", st: "ok", s: "No prazo", noite: 1 }
+  ];
+  /* esperas [início, fim, prazo em min; 0 = já vencido]; v = tempo de espera de expediente às 18h */
+  const ESPERA = [
+    { cv: "13679", e: [["08:00", "18:00", 0]], au: ["08:25"], v: "19h35" },
+    { cv: "13681", e: [["08:00", "18:00", 0]], v: "12h08" },
+    { cv: "13682", e: [["08:00", "18:00", 30]], v: "10h00" },
+    { cv: "13683", e: [["12:57", "18:00", 30]], au: ["12:57"], v: "5h03" },
+    { cv: "13684", e: [["13:35", "18:00", 30]], au: ["13:35"], v: "4h25" },
+    { cv: "9229", e: [["15:08", "15:22", 30], ["16:36", "18:00", 60]], conversa: ["15:22", "16:36"],
+      hu: ["15:22", "15:23", "15:33", "15:34", "16:09", "16:10", "16:12", "16:19", "16:32"], v: "1h24" },
+    { cv: "13685", e: [["17:22", "18:00", 30]], v: "38 min" }
+  ];
+  const PESOS = { primeira: 35, continuidade: 25, retornos: 25, gestao: 15 };
+  const COMP = [["primeira", "Primeira resposta", 1, 5], ["continuidade", "Continuidade", 5, 6], ["gestao", "Casos em aberto", 2, 9], ["retornos", "Retornos", 0, 0]];
+  const soma = COMP.filter((c) => c[3]).reduce((t, c) => t + PESOS[c[0]], 0);
+  const pts = (c) => Math.round((1000 * PESOS[c[0]] * c[2]) / c[3] / soma);
+  const SCORE = COMP.filter((c) => c[3]).reduce((t, c) => t + pts(c), 0); /* 415 */
+
+  /* ---------- logo ---------- */
+  document.getElementById("logo").innerHTML = '<svg viewBox="0 0 2132 495" role="img" aria-label="Unio" style="height:15px;width:auto;display:block"><path d="M0,280.96V8.2h108.01v265.92c0,79.3,47.17,125.1,133.3,125.1s130.56-45.12,130.56-125.1V8.2h108.69v272.75c0,129.88-84.76,213.97-239.25,213.97S0,410.84,0,280.96Z"/><path d="M1155.77,8.2v478.52h-129.2l-270.7-347.95v347.95h-109.37V8.2h135.35l265.24,341.12V8.2h108.69Z"/><path d="M1328.2,8.2h108.69v478.52h-108.69V8.2Z"/><path d="M1588.51,248.83c0-145.6,105.28-248.83,272.07-248.83s271.38,103.22,271.38,248.83-103.91,246.09-271.38,246.09-272.07-100.49-272.07-246.09ZM2020.54,248.83c0-88.18-60.84-153.81-160.64-153.81s-159.96,65.62-159.96,153.81,59.47,151.08,159.96,151.08,160.64-62.89,160.64-151.08Z"/></svg><span>Relatório completo</span>';
+
+  /* ---------- lead a lead ---------- */
+  const linha = (l, k) => `<div class="lead ${l.st}" style="--k:${k}"><i class="cor"></i>
+      <span class="id">${esc(l.cv)}<small>${esc(l.og)}</small></span><span class="st">${esc(l.s)}</span>
+      <span class="det"><span class="og">${esc(l.og)}</span><span class="ch"><span class="rot">Chegou </span><b>${esc(l.h)}</b></span><span class="sep"> · </span><span class="rs"><span class="rot">1ª resposta: </span><b>${esc(l.r)}</b></span></span></div>`;
+  let k = 0;
+  document.getElementById("leads").innerHTML =
+    `<p class="lg">No expediente, até 18h30</p>` + LEADS.filter((l) => !l.noite).map((l) => linha(l, k++)).join("") +
+    `<p class="lg">À noite <span>prazo conta a partir das 08h de sexta</span></p>` + LEADS.filter((l) => l.noite).map((l) => linha(l, k++)).join("");
+
+  /* ---------- quem ficou esperando ---------- */
+  const pc = (h) => (((m(h) - INI) / (FIM - INI)) * 100).toFixed(2) + "%";
+  const lg = (a, b) => (((m(b) - m(a)) / (FIM - INI)) * 100).toFixed(2) + "%";
+  const hm = (x) => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0");
+  const grade = [10, 12, 14, 16].map((h) => `<s style="left:${(((h * 60 - INI) / (FIM - INI)) * 100).toFixed(2)}%"></s>`).join("");
+  document.getElementById("tl").innerHTML = ESPERA.map((t, k) => {
+    let f = "";
+    if (t.conversa) f += `<i class="cv" style="left:${pc(t.conversa[0])};width:${lg(t.conversa[0], t.conversa[1])}"></i>`;
+    for (const [a, b, pr] of t.e) {
+      const venc = pr ? Math.min(m(a) + pr, m(b)) : m(a);
+      if (venc > m(a)) f += `<i class="np" style="left:${pc(a)};width:${lg(a, hm(venc))}"></i>`;
+      if (m(b) > venc) f += `<i class="fp" style="left:${pc(hm(venc))};width:${lg(hm(venc), b)}"></i>`;
+    }
+    for (const h of t.hu || []) f += `<i class="hu" style="left:${pc(h)}"></i>`;
+    for (const h of t.au || []) f += `<i class="au" style="left:${pc(h)}"></i>`;
+    return `<div class="tl-l"><b>${esc(t.cv)}</b><div class="pista" aria-hidden="true">${grade}<div class="tinta" style="--k:${k}">${f}</div></div><span class="v">${esc(t.v)}</span></div>`;
+  }).join("") + `<div class="eixo" aria-hidden="true"><span></span><div>${[8, 10, 12, 14, 16, 18].map((h) => `<span${h === 10 || h === 16 ? ' class="op"' : ""} style="left:${(((h * 60 - INI) / (FIM - INI)) * 100).toFixed(2)}%">${String(h).padStart(2, "0")}h</span>`).join("")}</div><span></span></div>`;
+
+  /* ---------- a conta do score ---------- */
+  k = 0;
+  document.getElementById("calc").innerHTML = COMP.map((c) => c[3]
+    ? `<li><span class="n">${esc(c[1])}<small>${c[2]} de ${c[3]}</small></span><span class="p">${pts(c)} <small>de ${Math.round((1000 * PESOS[c[0]]) / soma)}</small></span><span class="bar"><i style="width:${Math.round((100 * c[2]) / c[3])}%;--k:${k++}"></i></span></li>`
+    : `<li class="fora"><span class="n">${esc(c[1])}<small>nenhum</small></span><span class="p">fora da conta</span></li>`).join("")
+    + `<li class="tot"><span class="n">Score</span><span class="p"><span id="score-tot">${SCORE}</span> <small>de 1000</small></span></li>`;
+
+  /* ---------- resumo de WhatsApp (modelo do prompt do diretor) ---------- */
+  const ZAP = [
+    "📊 Unio | Marketing e vendas | 12/11 até 18h30", "",
+    "💰 Investimento — sem dado neste teste (Meta Ads).", "",
+    `👥 Atendimento — ${(SCORE / 100).toFixed(1).replace(".", ",")}/10 (score ${SCORE}, parcial). Chegaram 8 leads (4 até 18h30) e 3 foram respondidos no prazo. Ninguém respondeu das 08h às 15h22.`, "",
+    "⏳ Pendências — 7 clientes aguardam a equipe, todos fora do prazo. Maior espera: 19h35 de expediente.", "",
+    "🎯 Campanha 18 — 7 leads · 2 no prazo · gasto sem dado.",
+    "🎯 Sem anúncio — 1 lead · respondido em 14 min.", "",
+    "📌 Leitura do dia — A mensagem automática do celular não conta como resposta: 4 leads só a receberam.",
+    "➡️ Prioridade de amanhã — Zerar a fila até 9h, começando pelo 9229 (quente).",
+    "🔗 Resumo do dia — [link]"
+  ].join("\n");
+  document.getElementById("zap").textContent = ZAP;
+  document.getElementById("copiar").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    try { await navigator.clipboard.writeText(ZAP); b.textContent = "Copiado"; } catch (e) { b.textContent = "Não deu para copiar"; }
+    setTimeout(() => { b.textContent = "Copiar o resumo"; }, 1800);
+  });
+
+  /* PDF com os blocos recolhidos abertos */
+  document.getElementById("pdf").addEventListener("click", () => window.print());
+  addEventListener("beforeprint", () => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+
+  /* ---------- entrada em sequência: cada cartão entra quando aparece na tela, um depois do outro ---------- */
+  if (!document.documentElement.classList.contains("anim")) return;
+  const conta = (el, alvo, dur, delay) => {
+    const t0 = performance.now() + delay;
+    const passo = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = String(Math.round(alvo * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(passo); };
+    el.textContent = "0"; requestAnimationFrame(passo);
+  };
+  const cartoes = [...document.querySelectorAll("[data-seq]")];
+  const entra = (el, d) => {
+    el.style.setProperty("--d", d + "ms"); el.classList.add("ver");
+    el.querySelectorAll(".faixa b").forEach((b, i) => conta(b, +b.textContent, 700, d + 250 + i * 150));
+    const tot = el.querySelector("#score-tot"); if (tot) conta(tot, SCORE, 900, d + 500);
+  };
+  let fila = 0, ultimo = 0;
+  const io = new IntersectionObserver((itens) => {
+    const agora = performance.now();
+    if (agora - ultimo > 600) fila = 0; /* um grupo que aparece depois, ao rolar, começa sem esperar o anterior */
+    itens.filter((i) => i.isIntersecting).sort((a, b) => cartoes.indexOf(a.target) - cartoes.indexOf(b.target)).forEach((i) => {
+      entra(i.target, fila * 160); fila++; ultimo = agora; io.unobserve(i.target);
+    });
+  }, { threshold: 0.12 });
+  cartoes.forEach((c) => io.observe(c));
+  addEventListener("beforeprint", () => { io.disconnect(); document.documentElement.classList.remove("anim"); });
+})();
+</script>
+</body></html>
